@@ -14,8 +14,8 @@
 
 ## fmt 与 `std::format` 的关系
 
-- `std::format` 的接口来自 fmt 作者主导的 P0645，格式串语法与格式化语义同源；读 fmt 文档能直接解释标准库的行为。
-- fmt 是超集：C++23 之前就提供 `print`/`println`、`memory_buffer`、命名参数与运行期格式串；标准库到 C++23 才补上 `std::print`，其余仍没有。
+- `std::format` 的接口来自 fmt 作者主导的 P0645，格式字符串语法与格式化语义同源；读 fmt 文档能直接解释标准库的行为。
+- fmt 是超集：C++23 之前就提供 `print`/`println`、`memory_buffer`、命名参数与运行期格式字符串；标准库到 C++23 才补上 `std::print`，其余仍没有。
 - 环境声明的标准是 C++23、工具链的 `std::format` 可用时，不引入第三方依赖；fmt 只作为参考实现出现在阅读清单里。
 - 只有工具链停在 C++20 及更早、或确实要用 fmt 专有接口时才换成 `fmt::format`。
 - 换 fmt 要同时改构建（`target_link_libraries` 或 FetchContent）与编译数据库；只放头文件不接构建，clangd 仍会报未声明。

@@ -167,16 +167,19 @@ export function renderFileHeader(raw: unknown, fileName: string): string[] {
     const config = normalizeConfig(raw)
     const name = text(fileName) || SAMPLE_FILE
     const lines = [`@file ${name}`]
+    // 文件头分三段：@file、@brief 与元数据组，段间各留一行空注释。
     if (config.brief.enabled) {
-        lines.push(config.brief.value ? `@brief ${config.brief.value}` : '@brief')
+        lines.push('', config.brief.value ? `@brief ${config.brief.value}` : '@brief')
     }
-    for (const tag of ['author', 'date', 'copyright', 'version'] as const) {
-        if (config[tag].enabled && config[tag].value) lines.push(`@${tag} ${config[tag].value}`)
+    const metadata: string[] = []
+    for (const tag of ['author', 'version', 'date', 'copyright'] as const) {
+        if (config[tag].enabled && config[tag].value) metadata.push(`@${tag} ${config[tag].value}`)
     }
+    if (metadata.length > 0) lines.push('', ...metadata)
     if (config.commentStyle === 'block') {
-        return ['/**', ...lines.map((line) => ` * ${line}`), ' */']
+        return ['/**', ...lines.map((line) => (line === '' ? separatorLine('block') : declarationLine('block', line))), ' */']
     }
-    return lines.map((line) => `/// ${line}`)
+    return lines.map((line) => (line === '' ? separatorLine('slash') : declarationLine('slash', line)))
 }
 
 /**
@@ -227,8 +230,9 @@ export function previewText(raw: unknown, sampleName?: string): string {
 }
 
 /**
-  * 检查器参数：隐私标签要显式放行，@brief 被关掉时跳过摘要检查，
-  * 声明符号切到块注释时让检查器按块注释收口。
+  * 检查器参数：@brief 被关掉时跳过摘要检查，声明符号切到块注释时让检查器按块注释收口。
+  * 文件头里的元数据默认放行，不再生成 `--allow-tag`；该参数仍可手工用来放行
+  * 写在函数或其他声明注释里的同名标签。
   */
 export function checkerArgs(raw: unknown): string[] {
     const config = normalizeConfig(raw)
@@ -237,9 +241,6 @@ export function checkerArgs(raw: unknown): string[] {
     if (!config.brief.enabled) args.push('--no-brief')
     if (!config.param) args.push('--no-param')
     if (!config.returns) args.push('--no-return')
-    for (const tag of PRIVACY_TAGS) {
-        if (config[tag].enabled && config[tag].value) args.push('--allow-tag', tag)
-    }
     return args
 }
 

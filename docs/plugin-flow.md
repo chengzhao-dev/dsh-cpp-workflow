@@ -73,6 +73,6 @@ node "<skill-dir>/scripts/checking-environment.mjs" --project . --live
 
 预览用示例文件名 `<文件名>`，不扫工程、不写文件；底部的保存按钮写入 `cordis.patch.yml`，成功后状态行提示下一次读取技能时生效。
 
-保存走宿主表单，配置留在 profile 的 `cordis.patch.yml`；下次 `get()` 读取时把当前开关附在技能正文末尾，`@author`、`@date`、`@copyright`、`@version` 开着但没填默认值的单列为「未填值」，这类标签不会写进文件；`@brief` 没有默认值也列在开启项。检查器按同一开关生成 `--comment-style block`、`--no-brief`、`--no-param`、`--no-return` 与 `--allow-tag` 参数。插件页、快照与检查器读同一份策略，改一处不会出现三种默认值。
+保存走宿主表单，配置留在 profile 的 `cordis.patch.yml`；下次 `get()` 读取时把当前开关附在技能正文末尾，`@author`、`@date`、`@copyright`、`@version` 开着但没填默认值的单列为「未填值」，这类标签不会写进文件；`@brief` 没有默认值也列在开启项。检查器按同一开关生成 `--comment-style block`、`--no-brief`、`--no-param`、`--no-return` 参数；文件头里的四个元数据标签默认放行，`--allow-tag` 只在其他声明注释里手工使用。插件页、快照与检查器读同一份策略，改一处不会出现三种默认值。
 
 浏览器半侧是手写 CJS，构建时把 `comment-policy` 内联进去，不引入打包器；它只依赖宿主的 `react`，以及由 `@deepseek-ai/dsh-client-ui-renderer` 提供的 `slots` 与 `@deepseek-ai/dsh-client-ui-settings` 提供的 `configForms` 两个服务，没有各自的版本副本。

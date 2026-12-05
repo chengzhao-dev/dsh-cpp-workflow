@@ -80,5 +80,5 @@ Google 原文不使用 C++ 异常；本工作流只在开发阶段的源码指�
 ## 注释
 
 - 注释写意图、契约、取舍，不复述代码；写什么见 `references/comments/01-comment-rules.md`，怎么写见 `02-style.md`。
-- 注释格式是本项目的第四处偏离：用 Doxygen 的 `///` 加 `@file`、`@brief`、`@param` 组织，Google 原文用 `//` 散文、文件头放 license boilerplate；本项目源码不带 license 头，分发或开源前补上。
+- 注释格式是本项目的第四处偏离：用 Doxygen 的 `///` 加 `@file`、`@brief`、`@param` 组织，Google 原文用 `//` 散文、文件头放 license boilerplate；本项目源码不复制许可正文，也不写许可标识；分发时许可由仓库根 LICENSE 承担。
 - TODO 句式见 `references/comments/02-style.md` 的「TODO」条；不要写 `@todo`、`FIXME` 或只有「参考」没有动作的占位。

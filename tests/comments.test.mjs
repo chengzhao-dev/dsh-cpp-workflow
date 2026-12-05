@@ -178,6 +178,91 @@ test('纯值容器类型注释只写一句，跨类分工与否定能力边界�
     assert.deepEqual(rules(concise), [])
 })
 
+test('简单类可以只写类注释', () => {
+    const text = file(
+        '/// @brief 方格类。',
+        '///',
+        '/// 表示井字棋棋盘上的一个方格，并保存该方格当前的取值。',
+        '///',
+        '/// 默认初始化为空方格。',
+        'class Square {',
+        'public:',
+        '    Square() = default;',
+        '',
+        '    SquareValue GetValue() const;',
+        '',
+        'private:',
+        '    SquareValue value_{SquareValue::kEmpty};',
+        '};',
+    )
+    assert.deepEqual(rules(text), [])
+})
+
+test('简单类可以保留成员注释', () => {
+    const text = file(
+        '/// @brief 方格类。',
+        '///',
+        '/// 表示井字棋棋盘上的一个方格。',
+        'class Square {',
+        'public:',
+        '    /// 默认构造函数：初始化为空方格。',
+        '    Square() = default;',
+        '',
+        '    /// 获取当前存储的方格值。',
+        '    ///',
+        '    /// @return 方格当前的值。',
+        '    [[nodiscard]] SquareValue GetValue() const;',
+        '',
+        '    /// 设置方格值，覆盖原值。',
+        '    ///',
+        '    /// @param value 待设置的方格值。',
+        '    void SetValue(SquareValue value);',
+        '',
+        '    /// 查询方格是否为空。',
+        '    ///',
+        '    /// @return 方格为空时返回 true，否则返回 false。',
+        '    [[nodiscard]] bool IsEmpty() const;',
+        '',
+        'private:',
+        '    /// 方格的值，默认为空。',
+        '    SquareValue value_{SquareValue::kEmpty};',
+        '};',
+    )
+    assert.deepEqual(rules(text), [])
+})
+
+test('纯数据结构用三行式写组成与默认值，字段可省略', () => {
+    const text = file(
+        '/// @brief 行列坐标。',
+        '///',
+        '/// 表示棋盘上的一个位置，由行号和列号组成。',
+        '///',
+        '/// 行号和列号的默认值均为 0。',
+        'struct Position {',
+        '    int row{0};',
+        '',
+        '    int column{0};',
+        '',
+        '    bool operator==(const Position& other) const = default;',
+        '};',
+    )
+    assert.deepEqual(rules(text), [])
+})
+
+test('结构体类型注释用两段式写类型与语义', () => {
+    const text = file(
+        '/// @brief 行列坐标结构体。',
+        '///',
+        '/// 表示井字棋棋盘上的一个位置，由行号和列号组成。',
+        'struct Position {',
+        '    int row{0};',
+        '',
+        '    int column{0};',
+        '};',
+    )
+    assert.deepEqual(rules(text), [])
+})
+
 test('类型注释不写否定式边界', () => {
     const text = file('/// 棋盘坐标。', '///', '/// 只保存位置，不拥有棋盘区间。', 'struct CellPosition {};')
     assert.deepEqual(rules(text), ['negated-boundary'])
@@ -281,6 +366,8 @@ test('谓词首句写主体是否状态', () => {
     assert.deepEqual(rules(opBad), ['predicate-first'])
     const ok = file('/// 坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
     assert.deepEqual(rules(ok), [])
+    const queryOk = file('/// 查询坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
+    assert.deepEqual(rules(queryOk), [])
     const opOk = file('/// 相等运算符。', '///', '/// @param other 另一个坐标。', 'bool operator==(const CellPosition& other) const;')
     assert.deepEqual(rules(opOk), [])
 })
@@ -350,6 +437,13 @@ test('构造与析构首句必须用规定标签', () => {
     assert.deepEqual(rules(wrongLabel), ['special-member-first'])
     const vague = file('/// 默认构造函数：初始化成员。', 'Board() = default;')
     assert.deepEqual(rules(vague), ['special-member-vague'])
+    const brief = file(
+        '/// @brief 默认构造函数。',
+        '///',
+        '/// 初始化为空棋盘。',
+        'Board() = default;',
+    )
+    assert.deepEqual(rules(brief), [])
     const copy = file('/// 拷贝构造函数：复制棋盘上的格子。', '///', '/// @param other 另一个棋盘。', 'Board(const Board& other);')
     assert.deepEqual(rules(copy), [])
     const move = file('/// 移动构造函数：接管对方棋盘。', '///', '/// @param other 另一个棋盘。', 'Board(Board&& other) noexcept;')
@@ -458,6 +552,8 @@ test('枚举成员注释全写或全不写', () => {
     assert.deepEqual(rules(partial), ['enum-partial'])
     const full = file('/// 玩家。', 'enum class Player : std::uint8_t {', '  kX = 1,  ///< 玩家为 X', '  kO = 2,  ///< 玩家为 O', '};')
     assert.deepEqual(rules(full), [])
+    const none = file('/// 玩家。', 'enum class Player : std::uint8_t {', '  kX = 1,', '  kO = 2,', '};')
+    assert.deepEqual(rules(none), [])
 })
 
 test('枚举行尾两种句式与冒号约束', () => {
@@ -739,18 +835,118 @@ test('@brief 可以按配置关掉', () => {
     assert.ok(!rules(text, { fileName: 'board.h', requireBrief: false }).includes('header-brief'))
 })
 
-test('隐私标签只有显式放行才通过', () => {
-    const text = ['/// @file board.h', '/// @brief 定义棋盘。', '/// @author chengzhao-dev', '', 'class Board {};', ''].join('\n')
-    assert.ok(rules(text, { fileName: 'board.h' }).includes('forbidden-tag'))
-    assert.ok(!rules(text, { fileName: 'board.h', allowTags: new Set(['author']) }).includes('forbidden-tag'))
+test('文件头元数据默认放行，写在函数注释里仍然禁止', () => {
+    const header = [
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+        '///',
+        '/// @author chengzhao-dev',
+        '/// @date 2026-12-01',
+        '/// @copyright Copyright (c) 2026 chengzhao-dev',
+        '',
+        'class Board {};',
+        '',
+    ].join('\n')
+    assert.deepEqual(rules(header, { fileName: 'board.h' }), [])
+    const inFunction = file(
+        '/// 放置棋子。',
+        '///',
+        '/// @param row 行号。',
+        '/// @author chengzhao-dev',
+        '/// @return 放置成功时为 true。',
+        'bool Place(int row);',
+    )
+    assert.deepEqual(rules(inFunction, { fileName: 'board.h' }), ['forbidden-tag'])
+    assert.ok(!rules(inFunction, { fileName: 'board.h', allowTags: new Set(['author']) }).includes('forbidden-tag'))
     const dir = mkdtempSync(path.join(tmpdir(), 'comments-'))
     try {
-        writeFileSync(path.join(dir, 'board.h'), text)
+        writeFileSync(path.join(dir, 'board.h'), header)
+        assert.equal(runCli(['--root', dir]).status, 0)
+        const helper = [
+            '/// @file board.cpp',
+            '///',
+            '/// @brief 定义棋盘实现。',
+            '',
+            '/// 辅助函数。',
+            '///',
+            '/// @author 某人',
+            'void Helper() {}',
+            '',
+        ].join('\n')
+        writeFileSync(path.join(dir, 'board.cpp'), helper)
         assert.equal(runCli(['--root', dir]).status, 1)
         assert.equal(runCli(['--root', dir, '--allow-tag', 'author']).status, 0)
     } finally {
         rmSync(dir, { recursive: true, force: true })
     }
+})
+
+test('文件头元数据按次序成组，日期写 YYYY-MM-DD', () => {
+    const lines = (header) => [...header, '', 'class Board {};', ''].join('\n')
+    const ordered = lines([
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+        '///',
+        '/// @author chengzhao-dev',
+        '/// @version 2.1.0',
+        '/// @date 2026-12-01',
+        '/// @copyright Copyright (c) 2026 chengzhao-dev',
+    ])
+    assert.deepEqual(rules(ordered, { fileName: 'board.h' }), [])
+    const block = [
+        '/**',
+        ' * @file board.h',
+        ' *',
+        ' * @brief 定义棋盘。',
+        ' *',
+        ' * @author chengzhao-dev',
+        ' * @date 2026-12-01',
+        ' * @copyright Copyright (c) 2026 chengzhao-dev',
+        ' */',
+        '',
+        'class Board {};',
+        '',
+    ].join('\n')
+    assert.deepEqual(rules(block, { commentStyle: 'block', fileName: 'board.h' }), [])
+    const wrongOrder = lines([
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+        '///',
+        '/// @date 2026-12-01',
+        '/// @author chengzhao-dev',
+    ])
+    assert.deepEqual(rules(wrongOrder, { fileName: 'board.h' }), ['header-tag-order'])
+    const noGap = lines(['/// @file board.h', '///', '/// @brief 定义棋盘。', '/// @author chengzhao-dev'])
+    assert.deepEqual(rules(noGap, { fileName: 'board.h' }), ['header-tag-gap'])
+    const innerGap = lines([
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+        '///',
+        '/// @author chengzhao-dev',
+        '///',
+        '/// @date 2026-12-01',
+    ])
+    assert.deepEqual(rules(innerGap, { fileName: 'board.h' }), ['header-tag-gap'])
+    const badDate = lines([
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+        '///',
+        '/// @date 2026/12/01',
+    ])
+    assert.deepEqual(rules(badDate, { fileName: 'board.h' }), ['header-date'])
+    const plainComment = lines([
+        '// 棋盘实现说明。',
+        '',
+        '/// @file board.h',
+        '///',
+        '/// @brief 定义棋盘。',
+    ])
+    assert.ok(rules(plainComment, { fileName: 'board.h' }).includes('header-missing'))
 })
 
 test('--allow-tag 缺值时返回用法错误', () => {

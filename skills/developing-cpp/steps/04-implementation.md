@@ -13,7 +13,7 @@
 - `.cpp` 的第一个 include 是自己的配对头，然后直接包含本文件用到的标准库头，不依赖公共头转发声明。包含顺序见 `references/style/01-google-cpp-style.md`，文件槽位见 `references/layout/02-file-template.md`。
 - 函数体注释用 `//`，不用 `///`：体内 `///` 会接到该函数的 Doxygen 详细说明后面。写哪些句、阶段注释、单表达式函数与关键局部表的处理见 `references/comments/01-comment-rules.md`「实现：阶段边界与为什么」。`.cpp` 里只在 .cpp 出现的函数才写 `///` 完整契约；头文件已声明的定义处不写 `///`。
 - 什么时候在 `if` 上方加一句：多条独立拒绝（如 `Game::Place`）不逐条注释，只有失败结果的优先级需要说明时在第一条 `if` 上方写一句总起；成功写入前一句；只有次序依赖的一对 `if` 在第一个上方说明；循环上方已有阶段说明时，循环里的 `if` 不再加；单表达式谓词不加。
-- 枚举全覆盖不写 `default`，单条 `return` 不加花括号，`std::unreachable()` 紧跟 `switch` 右花括号；细节见 `references/language/language-basics/05-expressions.md`。
+- 枚举全覆盖不写 `default`，单条 `return` 不加花括号，`std::unreachable()` 紧跟 `switch` 右花括号；值域白名单的规则见 `references/language/language-basics/05-expressions.md`，不在这里重复说明。
 - 失败是调用方正常结果时返回结果类型、`bool` 或 `std::optional`；函数无法完成自己的任务时抛异常，不拿异常做正常分支。失败方式与 `Check`/`DebugCheck` 按 `references/exceptions/01-exception-rules.md` 的三层合同。捕获时按 `const` 引用，只处理能处理的类型，其余继续抛。
 - 参数校验、调用方状态检查与正常结果返回的次序见 `references/exceptions/01-exception-rules.md` 的「检查次序」：先整局状态，再进行中的玩家，最后交给下层检查坐标与占用，下层检查不重复。改完 `throw` 再走同文件的「检查清单」：异常类型、消息标签、跨行消息先存变量、不吞异常。
 - 声明 `noexcept` 前核对函数体：出现 `at()` 或其他可能抛出的调用就去掉。越界用 `at()` 抛 `std::out_of_range`，这个函数就不能标 `noexcept`。`noexcept` 不是默认标注项：没有明确收益（ABI、泛型/容器行为、接口契约）就不补；普通查询和返回结果枚举的函数，不因为当前函数体不抛就补 `noexcept`；它留给移动、交换、析构，以及已经标上的纯谓词。

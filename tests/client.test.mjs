@@ -243,8 +243,9 @@ test('出厂设置的预览先写文件头，再写函数契约', () => {
     const { exported } = loadClient()
     const lines = exported.previewText(undefined, '<文件名>').split('\n')
     assert.equal(lines[0], '/// @file <文件名>')
+    assert.equal(lines[1], '///')
     // @brief 开着但没填句子时，预览用占位句，避免出现空标签。
-    assert.equal(lines[1], '/// @brief <一句话说明本文件>')
+    assert.equal(lines[2], '/// @brief <一句话说明本文件>')
     assert.ok(lines.includes('/// @param row 目标行号。'))
     assert.ok(lines.at(-1).startsWith('[[nodiscard]] bool Place('))
 })

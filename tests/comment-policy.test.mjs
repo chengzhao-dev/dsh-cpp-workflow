@@ -50,6 +50,47 @@ test('隐私标签出厂开启，空值不写出，填了值才出现', () => {
     assert.match(filled, /^\/\/\/ @author chengzhao-dev$/m)
 })
 
+test('文件头按 @file、@brief、元数据组渲染，组内连续', () => {
+    const lines = renderFileHeader(
+        {
+            ...DEFAULT_CONFIG,
+            brief: { enabled: true, value: '定义 Square 类，该类表示井字棋棋盘上的一个方格。' },
+            version: { enabled: true, value: '2.1.0' },
+            author: { enabled: true, value: 'chengzhao-dev' },
+            date: { enabled: true, value: '2026-12-01' },
+            copyright: { enabled: true, value: 'Copyright (c) 2026 chengzhao-dev' },
+        },
+        'square.h',
+    )
+    assert.deepEqual(lines, [
+        '/// @file square.h',
+        '///',
+        '/// @brief 定义 Square 类，该类表示井字棋棋盘上的一个方格。',
+        '///',
+        '/// @author chengzhao-dev',
+        '/// @version 2.1.0',
+        '/// @date 2026-12-01',
+        '/// @copyright Copyright (c) 2026 chengzhao-dev',
+    ])
+    const block = renderFileHeader(
+        {
+            ...DEFAULT_CONFIG,
+            commentStyle: 'block',
+            author: { enabled: true, value: 'chengzhao-dev' },
+        },
+        'square.h',
+    )
+    assert.deepEqual(block, [
+        '/**',
+        ' * @file square.h',
+        ' *',
+        ' * @brief',
+        ' *',
+        ' * @author chengzhao-dev',
+        ' */',
+    ])
+})
+
 test('@file 跟随示例文件名', () => {
     assert.match(previewText(DEFAULT_CONFIG, 'game.h'), /^\/\/\/ @file game\.h$/m)
     assert.match(renderFileHeader(DEFAULT_CONFIG, 'ai.cpp').join('\n'), /^\/\/\/ @file ai\.cpp$/m)
@@ -85,18 +126,20 @@ test('宿主 volatile 单元按实际值读取，设置保存后技能快照跟�
     assert.doesNotMatch(snapshotText(config), /开启 [^；]*@param(?:、|；)/)
 })
 
-test('检查器只放行填了非空值的隐私标签', () => {
+test('文件头元数据不再生成 --allow-tag，注释符号开关照旧', () => {
     assert.deepEqual(checkerArgs(DEFAULT_CONFIG), [])
     const args = checkerArgs({
         ...DEFAULT_CONFIG,
         author: { enabled: true, value: 'chengzhao-dev' },
-        date: { enabled: true, value: '' },
+        version: { enabled: true, value: '1.0.0' },
+        date: { enabled: true, value: '2026-12-01' },
+        copyright: { enabled: true, value: 'Copyright (c) 2026 chengzhao-dev' },
     })
-    assert.deepEqual(args, ['--allow-tag', 'author'])
+    assert.deepEqual(args, [])
     assert.deepEqual(checkerArgs({ ...DEFAULT_CONFIG, commentStyle: 'block' }), ['--comment-style', 'block'])
 })
 
-test('技能快照写出符号、开关与放行项', () => {
+test('技能快照写出符号与开关项', () => {
     const text = snapshotText({
         ...DEFAULT_CONFIG,
         commentStyle: 'block',
@@ -107,6 +150,7 @@ test('技能快照写出符号、开关与放行项', () => {
     assert.match(text, /符号：\/\*\* \.\.\. \*\//)
     assert.match(text, /@author chengzhao-dev/)
     assert.match(text, /@note/)
+    assert.doesNotMatch(text, /--allow-tag/)
     const empty = snapshotText(DEFAULT_CONFIG)
     assert.match(empty, /未填值 @author、@date、@copyright、@version/)
     assert.match(empty, /开启 @file、@brief、@param/)

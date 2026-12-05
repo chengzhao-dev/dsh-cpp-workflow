@@ -32,6 +32,9 @@ const SKIP_DIR = new Set([
 const STATIC_FORBIDDEN_TAGS = ['@returns', '@details', '@since', '@todo']
 const PRIVACY_TAGS = ['@author', '@date', '@copyright', '@version']
 const FORBIDDEN_TAGS = [...STATIC_FORBIDDEN_TAGS, ...PRIVACY_TAGS]
+const HEADER_METADATA_ORDER = ['author', 'version', 'date', 'copyright']
+const HEADER_METADATA = /^@(author|version|date|copyright)\b\s*(.*)$/
+const HEADER_DATE = /^\d{4}-\d{2}-\d{2}$/
 const DOXY_FILE = /^\/\/\/\s*@file\s+\S/
 const DOXY_BRIEF = /^\/\/\/\s*@brief\s+\S/
 const BLOCK_FILE = /^@file\s+\S/
@@ -617,11 +620,14 @@ function functionDocIssues(declaration, docContents, options = {}) {
     const issues = []
     const label = specialMemberLabel(declaration)
     const firstLine = docContents.find((content) => content.trim() !== '')?.trim() ?? ''
+    const firstLineText = firstLine.replace(/^@brief\s+/, '')
+    const firstLineLabel = firstLineText.replace(/[：:。.]$/, '')
+    const labelText = label ? label.replace(/[：:]$/, '') : ''
     if (label) {
-        if (!firstLine.startsWith(label)) {
+        if (!firstLineLabel.startsWith(labelText)) {
             issues.push({ rule: 'special-member-first', message: `特殊成员注释首句要以「${label}」开头：先写这是哪一类构造或析构，再写后置条件` })
         }
-        if (SPECIAL_MEMBER_VAGUE.test(firstLine)) {
+        if (SPECIAL_MEMBER_VAGUE.test(firstLineText)) {
             issues.push({ rule: 'special-member-vague', message: '特殊成员注释只在复述「创建对象」「初始化成员」「建立初始状态」：改成具体的后置条件或职责' })
         }
         return issues
@@ -719,6 +725,41 @@ export function checkText(text, options = {}) {
             }
             if (/\b(?:app|src|include|tests)\//.test(text)) add(headerLine, 'header-cross-file', '文件头指向了另一个目录：只介绍本文件')
         }
+        const metadata = []
+        let firstMetadata = -1
+        let lastMetadata = -1
+        const headerText = (entry) => entry.text.replace(/^\/\/\/\s?/, '').trim()
+        for (let index = 0; index < headerLines.length; index += 1) {
+            const content = headerText(headerLines[index])
+            const match = HEADER_METADATA.exec(content)
+            if (!match) continue
+            if (firstMetadata === -1) firstMetadata = index
+            lastMetadata = index
+            metadata.push({ line: headerLines[index].line, tag: match[1], value: match[2].trim() })
+        }
+        for (let index = 1; index < metadata.length; index += 1) {
+            const previous = HEADER_METADATA_ORDER.indexOf(metadata[index - 1].tag)
+            if (HEADER_METADATA_ORDER.indexOf(metadata[index].tag) < previous) {
+                add(metadata[index].line, 'header-tag-order', '文件头元数据按 @author、@version、@date、@copyright 排列，缺项跳过')
+            }
+        }
+        if (firstMetadata !== -1) {
+            const before = firstMetadata === 0 ? '' : headerText(headerLines[firstMetadata - 1])
+            if (before !== '') {
+                add(metadata[0].line, 'header-tag-gap', '元数据组前要空一行注释：@brief 或组成段之后补一行空注释，再写元数据')
+            }
+            for (let index = firstMetadata; index <= lastMetadata; index += 1) {
+                if (!HEADER_METADATA.test(headerText(headerLines[index]))) {
+                    add(headerLines[index].line, 'header-tag-gap', '元数据组内不得有空行或其他内容：@author、@version、@date、@copyright 连续写')
+                    break
+                }
+            }
+            for (const entry of metadata) {
+                if (entry.tag === 'date' && !HEADER_DATE.test(entry.value)) {
+                    add(entry.line, 'header-date', '@date 写创建日期，格式 YYYY-MM-DD，例如 2026-12-01')
+                }
+            }
+        }
     }
 
     for (let index = 0; index < lines.length; index += 1) {
@@ -731,7 +772,7 @@ export function checkText(text, options = {}) {
                 add(index + 1, 'list-indent', '注释列表项要在 /// 后空三格再写 -：`///   - `，与总起句拉开层级')
             }
             for (const tag of FORBIDDEN_TAGS) {
-                if (PRIVACY_TAGS.includes(tag) && options.allowTags?.has(tag.slice(1))) continue
+                if (PRIVACY_TAGS.includes(tag) && (index <= doxyHeaderEnd || options.allowTags?.has(tag.slice(1)))) continue
                 if (trimmed.includes(tag)) add(index + 1, 'forbidden-tag', `禁止使用 ${tag}，按 references/comments/01-comment-rules.md 的标签表改写`)
             }
         }
@@ -747,7 +788,7 @@ export function checkText(text, options = {}) {
             }
             for (const content of doc.contents) {
                 for (const tag of FORBIDDEN_TAGS) {
-                    if (PRIVACY_TAGS.includes(tag) && options.allowTags?.has(tag.slice(1))) continue
+                    if (PRIVACY_TAGS.includes(tag) && (doc.start === headerBlock?.start || options.allowTags?.has(tag.slice(1)))) continue
                     if (content.includes(tag)) add(doc.start + 1, 'forbidden-tag', `禁止使用 ${tag}，按 references/comments/01-comment-rules.md 的标签表改写`)
                 }
             }

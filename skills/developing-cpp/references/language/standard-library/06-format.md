@@ -3,7 +3,7 @@
 
 - 组合消息优先 `std::format`；它返回 `std::string`，不直接写流。
 - 写到已有的 `std::ostream` 用 `<<`；没有流对象时，默认用 `std::print` 与 `std::println`，它们只在 C++23 且标准库支持时可用。
-- 格式串里的 `{}` 按顺序取参数；需要位置时写 `{0}`、`{1}`。
+- 格式字符串里的 `{}` 按顺序取参数；需要位置时写 `{0}`、`{1}`。
 - 自定义类型要格式化时，特化 `std::formatter<T>`；写法与边界见下面的「自定义类型的格式化」。
 - 浮点默认格式可能与预期不同；需要固定精度时写 `{:.2f}`，需要科学计数时写 `{:e}`。
 - 异常消息、日志、用户界面文本需要插值时才用 `std::format` 组合，没有插值就直接写字符串字面量，都不手工拼接数字和字符串。异常消息的组织方式见 `references/exceptions/01-exception-rules.md` 的「消息」节；面向用户的中文只留在程序入口的前缀里。
@@ -12,9 +12,9 @@
 
 - 在类型所在的头文件里特化 `std::formatter<T>`，与类型声明放在一起；输出属于类型合同，不散落在调用点的 `operator<<` 或手工拼接里。
 - 特化必须在首次使用前可见。`std::formatter<T>` 默认是 disabled；没有特化时 `std::format("{}", value)` 不能编译，不是运行时回退。
-- `parse` 只接受默认格式：从 `ctx.begin()` 读到 `}` 或格式串结束；其他说明符抛 `std::format_error`，消息写清只支持默认格式。需要字段对齐、宽度等语法时再实现，不预埋。
+- `parse` 只接受默认格式：从 `ctx.begin()` 读到 `}` 或格式字符串结束；其他说明符抛 `std::format_error`，消息写清只支持默认格式。需要字段对齐、宽度等语法时再实现，不预埋。
 - `format` 用 `std::format_to(ctx.out(), ...)` 输出；内部复用已有类型的 formatter，不重复拼接坐标或枚举文本。`Move` 只组合 `Player` 与 `Position`，不重新拼 `(row, col)`。
-- 枚举的非法值要有稳定回退，例如 `Player(9)`；不要输出空串，也不要让调用方从越界里猜原因。这一条只约束格式化；写入函数收到非法值仍抛 `std::invalid_argument`，见 `references/exceptions/01-exception-rules.md`。
+- 枚举的非法值要有稳定回退，例如 `Player(9)`；不要输出空串，也不要让调用方从越界里猜原因。这一条只约束格式化；写入函数是否拒绝非法值由函数契约决定，`enum class` 参数已由类型系统限定，见 `references/language/language-basics/05-expressions.md`。
 - 输出形态短且稳定，例如 `X(1, 2)`；多个值按输出顺序用逗号加一个空格分隔，二维写 `(1, 2)`、三维写 `(1, 2, 3)`，不写 `(1,2)`；异常消息与测试都用 `std::format("{}", value)` 直接断言。
 
 ### formatter 的四个部分
@@ -57,7 +57,7 @@ struct std::formatter<game::Player> {
 };
 ```
 
-这是在报告非法值，不是 `std::unreachable()`；全覆盖且范围外算程序错误时仍按 `references/language/language-basics/05-expressions.md`。
+这是在报告非法值，不是 `std::unreachable()`；全覆盖且范围外算程序错误时仍按 `references/language/language-basics/05-expressions.md`。formatter 的非法值仍在 `switch` 后返回，不改成 `default` 抛异常；值域白名单只用于写入校验。
 
 ## 枚举值与整数输出
 
@@ -74,7 +74,7 @@ struct std::formatter<game::Player> {
 - 标准格式说明：`char`/`wchar_t` 的默认 presentation 是复制字符；`bool` 的默认 presentation 是 `true`/`false`；其他整数默认是 `d`。`{:d}` 对 `char`/`bool` 也按整数输出，`char` 先转 `unsigned char`。
 - 所以 `static_cast<std::underlying_type_t<Player>>` 只在底层是普通整数时安全；底层可能是 `char`/`bool` 时，要用 `{:d}` 才能保证十进制。
 - `static_cast<int>` 的边界是值域：枚举值超过 `int`（例如底层为 `std::uint64_t`）时可能窄化。此时用 `std::to_underlying(player)` 配 `{:d}`，或转 `long long`。
-- `Player` 的取值只有 `kX`/`kO` 和少量非法值，`static_cast<int>` 足够；本项目保留这种写法，不为通用性加模板或分支。回退格式串写成 `Player({})`，只输出裸数字会和普通计数混淆。
+- `Player` 的取值只有 `kX`/`kO` 和少量非法值，`static_cast<int>` 足够；本项目保留这种写法，不为通用性加模板或分支。回退格式字符串写成 `Player({})`，只输出裸数字会和普通计数混淆。
 - 不用 C 风格转换；Google 的 Casting 规则要求 `static_cast` 或花括号初始化，值转换用 `static_cast`。
 
 如果底层类型可能变化，回退写成强制十进制的通用形式：

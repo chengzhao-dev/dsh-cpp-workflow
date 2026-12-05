@@ -28,13 +28,13 @@
 
 **异常声明**：构造函数、`Get` 类查询、解析函数最容易抛；在声明注释里写「当……时抛出 `std::out_of_range`」这样的具体类型，不给每个参数错误新建类型。
 
-**注释**：声明注释用 `///` 写中文散文，只写调用方需要知道的事实，实现细节留给 `.cpp`。文件头、标签、参数完整性与设计论证的规则见 `references/comments/01-comment-rules.md` 与 `references/comments/02-style.md`。类型注释先写一句名词短语；纯值容器到此为止，初始状态归默认构造函数，写入与清空条件归对应函数。只有类有不变量才加第二段，且不写别的类型负责什么，也不列「不检查…」这类能力边界。写完运行：
+**注释**：声明注释用 `///` 写中文散文，只写调用方需要知道的事实，实现细节留给 `.cpp`。文件头、标签、参数完整性与设计论证的规则见 `references/comments/01-comment-rules.md` 与 `references/comments/02-style.md`。类型注释先写一句名词短语，再按类型补「表示…」段；类、结构体、格式化器默认两句，纯数据结构、枚举和纯值容器最多两句，不写成员清单；初始状态归默认构造函数。写完运行：
 
 ```bash
 node "<skill-dir>/scripts/checking-comments.mjs" --root <项目根>
 ```
 
-需要关掉简报时加 `--no-brief`；关掉参数或返回值文档时加 `--no-param` 或 `--no-return`；项目确实要写作者、日期等隐私标签时加 `--allow-tag <标签>`。完整参数用 `node <skill-dir>/scripts/checking-comments.mjs --help` 查看。
+需要关掉简报时加 `--no-brief`；关掉参数或返回值文档时加 `--no-param` 或 `--no-return`；文件头里的 `@author`、`@version`、`@date`、`@copyright` 默认放行，要把同名标签写进函数或其他声明注释时加 `--allow-tag <标签>`。完整参数用 `node <skill-dir>/scripts/checking-comments.mjs --help` 查看。
 
 ## 正反例指针
 

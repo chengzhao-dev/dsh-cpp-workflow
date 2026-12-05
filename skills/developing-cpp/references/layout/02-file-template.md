@@ -1,4 +1,4 @@
-<!-- 读取时机：写头文件或实现文件时；读完能回答：文件模板；预算：一次只开这一份（124 行），不自动串联。 -->
+<!-- 读取时机：写头文件或实现文件时；读完能回答：文件模板；预算：一次只开这一份（122 行），不自动串联。 -->
 # 文件模板
 
 本文件是头文件与实现文件槽位的唯一权威。`references/style/01-google-cpp-style.md` 的头文件节保留文件级规则（头文件去重、自包含、包含顺序），槽位细节以本文件为准；`references/layout/01-source-layout.md` 只定文件放在哪；`steps/03-declaration.md` 指向这里。类内声明顺序仍只写在 `references/layout/03-declaration-order.md`，本文件不复制。
@@ -37,9 +37,7 @@
 ```cpp
 /// @file thing_table.h
 ///
-/// @brief `ThingTable` 类型定义。
-///
-/// 状态 `ThingState`、表项 `Thing` 与表 `ThingTable`。
+/// @brief 状态 `ThingState`、表项 `Thing` 与表 `ThingTable` 类型定义。
 
 #pragma once
 
@@ -87,7 +85,7 @@ private:
 
 ```cpp
 /// @file thing_table.cpp
-/// @brief `ThingTable` 成员函数实现。
+/// @brief 实现 `ThingTable` 类的成员函数。
 
 #include "thing.h"
 
