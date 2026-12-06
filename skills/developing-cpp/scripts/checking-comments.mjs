@@ -48,10 +48,10 @@ const TYPE_SYSTEM = /值语义|自由拷贝/
 const NEGATED_BOUNDARY = /只保存|不拥有|不含/
 const NEGATIVE_SCOPE = /不(?:检查|校验|验证|负责|判断)/
 const ESCAPE_SEQUENCE = /\\033|\\x1[bB]|\\e(?![A-Za-z0-9])/
-const STRING_SEQUENCE_CONSTANT = /^(?:static\s+)?(?:inline\s+)?constexpr\s+(?:std::string_view|(?:const\s+)?char\s*(?:const\s*)?\*)\s+([A-Za-z_]\w*)\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/
-const CHAR_SEQUENCE_CONSTANT = /^(?:static\s+)?(?:inline\s+)?constexpr\s+char\s+([A-Za-z_]\w*)\s*=\s*'(\\033|\\x1[bB]|\\e)'\s*;/
+const STRING_SEQUENCE_CONSTANT = /^(?:static\s+)?(?:inline\s+)?constexpr\s+(?:std::string_view|(?:const\s+)?char\s*(?:const\s*)?\*)\s+([A-Za-z_]\w*)\s*(?:=\s*"((?:[^"\\]|\\.)*)"|\{\s*"((?:[^"\\]|\\.)*)"\s*\})\s*;/
+const CHAR_SEQUENCE_CONSTANT = /^(?:static\s+)?(?:inline\s+)?constexpr\s+char\s+([A-Za-z_]\w*)\s*(?:=\s*'(\\033|\\x1[bB]|\\e)'|\{\s*'(\\033|\\x1[bB]|\\e)'\s*\})\s*;/
 const SEQUENCE_FIRST = /的(?:控制|转义)序列(?:：.+)?。$/
-const DOMAIN_SIZE = /\d+\s*[×xX]\s*\d+|\d+\s*行\s*\d+\s*列|九个?方?格|边长/
+const DOMAIN_SIZE = /(?:\d+|[一二三四五六七八九十百]+)\s*[×xX]\s*(?:\d+|[一二三四五六七八九十百]+)|(?:\d+|[一二三四五六七八九十百]+)\s*行\s*(?:\d+|[一二三四五六七八九十百]+)\s*列|九个?方?格|边长/
 const SPECIAL_MEMBER_VAGUE = /创建对象|建立初始状态|初始化成员/
 const PREDICATE_DECL = /^(?:\[\[nodiscard\]\]\s*)?(?:static\s+)?bool\s+(?:Is|Has|Can|Completes|Would)[A-Za-z0-9_]*\s*\(|operator==/
 const PREDICATE_BANNED_PREFIX = /^(?:检查|判断|校验|验证)/
@@ -431,6 +431,22 @@ function bodyRange(lines, index) {
     return { start, end: lines.length - 1 }
 }
 
+/** 类型体是否声明固定尺寸数组成员：固定尺寸容器（如棋盘）可以在类型注释写领域尺寸。 */
+function hasFixedArrayMember(lines, start) {
+    const body = bodyRange(lines, start)
+    if (!body) return false
+    let depth = 0
+    for (let cursor = body.start; cursor <= body.end; cursor += 1) {
+        const trimmed = lines[cursor].trim()
+        if (depth === 1 && trimmed !== '' && !trimmed.startsWith('//') && !trimmed.startsWith('/*') && !trimmed.startsWith('*')) {
+            if (trimmed.includes('std::array<') && !trimmed.includes('(')) return true
+            if (!trimmed.includes('(') && /\[[^\]]+\]\s*(?:[;=])/.test(trimmed)) return true
+        }
+        depth += braceDelta(lines[cursor])
+    }
+    return false
+}
+
 /** 检查 .cpp 定义处的注释落点：函数体内用 // 写实现注释，头文件已声明的定义不写 ///，只在 .cpp 出现的函数写完整契约。 */
 export function checkDefinitionDocs(text, headerNames = new Set(), options = {}) {
     const issues = []
@@ -486,7 +502,10 @@ export function checkDefinitionDocs(text, headerNames = new Set(), options = {})
 function escapedControlConstant(declaration) {
     const text = declaration.trim()
     const string = STRING_SEQUENCE_CONSTANT.exec(text)
-    if (string && ESCAPE_SEQUENCE.test(string[2])) return string[1]
+    if (string) {
+        const literal = string[2] !== undefined ? string[2] : string[3]
+        if (ESCAPE_SEQUENCE.test(literal)) return string[1]
+    }
     const character = CHAR_SEQUENCE_CONSTANT.exec(text)
     return character ? character[1] : undefined
 }
@@ -861,8 +880,8 @@ export function checkText(text, options = {}) {
         if (NEGATIVE_SCOPE.test(block)) {
             add(start + 1, 'negative-scope', '注释用「不检查/不校验/不负责/不判断」写能力边界：改成正向限定，前置条件写「调用方保证…」或 @pre')
         }
-        if (isType && DOMAIN_SIZE.test(block)) {
-            add(start + 1, 'domain-size', '类型注释在写领域尺寸：格子数由 squares_ 之类成员声明表达，删掉这句')
+        if (isType && DOMAIN_SIZE.test(block) && !hasFixedArrayMember(lines, next)) {
+            add(start + 1, 'domain-size', '类型注释在写领域尺寸：只有固定尺寸容器（如棋盘）可以写尺寸；方格等值类型不写')
         }
         const firstDocLine = lines[start].trim().replace(/^\/\/\/\s*/, '')
         if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
@@ -917,7 +936,7 @@ export function checkText(text, options = {}) {
             if (isType && TYPE_SYSTEM.test(block)) add(doc.start + 1, 'type-system', '类型注释在复述类型系统已表达的性质：可拷贝与 const 查询由声明给出，删掉这句')
             if (isType && NEGATED_BOUNDARY.test(block)) add(doc.start + 1, 'negated-boundary', '类型注释用「只保存/不拥有/不含」写否定式边界：改成名词短语，边界交给成员类型表达')
             if (NEGATIVE_SCOPE.test(block)) add(doc.start + 1, 'negative-scope', '注释用「不检查/不校验/不负责/不判断」写能力边界：改成正向限定，前置条件写「调用方保证…」或 @pre')
-            if (isType && DOMAIN_SIZE.test(block)) add(doc.start + 1, 'domain-size', '类型注释在写领域尺寸：格子数由 squares_ 之类成员声明表达，删掉这句')
+            if (isType && DOMAIN_SIZE.test(block) && !hasFixedArrayMember(lines, next)) add(doc.start + 1, 'domain-size', '类型注释在写领域尺寸：只有固定尺寸容器（如棋盘）可以写尺寸；方格等值类型不写')
             const firstDocLine = doc.contents[0] ?? ''
             if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
                 add(doc.start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/判断/校验/验证」；operator== 写「相等运算符」')

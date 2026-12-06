@@ -13,7 +13,7 @@ Diagnostics:
         - pp_file_not_found
 ```
 
-- `CompilationDatabase` 指向当前编译器目录；GCC 模式改 `build/gcc`。项目技能声明单一构建目录时指向该目录（如 `games/tictactoe/build`），不再按编译器分目录。目录必须与 `environment.json` 的 `compiler` 一致，切换编译器时两处同改。
+- `CompilationDatabase` 指向当前编译器目录；GCC 模式改 `build/gcc`。项目技能声明单一构建目录时指向该目录，不再按编译器分目录。目录必须与 `environment.json` 的 `compiler` 一致，切换编译器时两处同改。
 - 不要在 `.clangd` 写 `-std`：它会覆盖 `compile_commands.json`，把 C++23 工程降成旧标准。标准只由构建声明和编译数据库决定。
 - 静态检查规则只在 `.clang-tidy` 里维护；clangd 读取同一份配置，不要在这里复制检查列表。
 - `Suppress` 只放确实无法避免的解析噪声（如 `pp_file_not_found`），并写理由。

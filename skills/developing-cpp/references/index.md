@@ -8,19 +8,19 @@
 | 文件 | 读取时机 | 读完能回答 | 预算 |
 | --- | --- | --- | --- |
 | `comments/01-comment-rules.md` | 写或改注释时 | 注释：写什么 | 一次只开这一份（239 行），不自动串联。 |
-| `comments/02-style.md` | 写或改注释时 | 注释的结构、版式与措辞 | 一次只开这一份（106 行），不自动串联。 |
-| `comments/examples/01-declaration-class.md` | 写或改注释的示例时 | 正反例：类型注释：概念与约定，不是功能清单 | 一次只开这一份（111 行），不自动串联。 |
+| `comments/02-style.md` | 写或改注释时 | 注释的结构、版式与措辞 | 一次只开这一份（123 行），不自动串联。 |
+| `comments/examples/01-declaration-class.md` | 写或改注释的示例时 | 正反例：类型注释：概念与约定，不是功能清单 | 一次只开这一份（113 行），不自动串联。 |
 | `comments/examples/02-declaration-constructor.md` | 写或改注释的示例时 | 正反例：构造函数与析构函数：标签 + 职责 | 一次只开这一份（31 行），不自动串联。 |
 | `comments/examples/03-declaration-enum.md` | 写或改注释的示例时 | 正反例：枚举 | 一次只开这一份（51 行），不自动串联。 |
-| `comments/examples/04-declaration-file.md` | 写或改注释的示例时 | 正反例：文件头与注释边界 | 一次只开这一份（82 行），不自动串联。 |
-| `comments/examples/05-declaration-function.md` | 写或改注释的示例时 | 正反例：函数声明注释 | 一次只开这一份（127 行），不自动串联。 |
-| `comments/examples/06-declaration-member.md` | 写或改注释的示例时 | 正反例：数据成员 | 一次只开这一份（23 行），不自动串联。 |
-| `comments/examples/07-declaration-predicate.md` | 写或改注释的示例时 | 正反例：布尔查询写主体是否状态 | 一次只开这一份（14 行），不自动串联。 |
+| `comments/examples/04-declaration-file.md` | 写或改注释的示例时 | 正反例：文件头与注释边界 | 一次只开这一份（78 行），不自动串联。 |
+| `comments/examples/05-declaration-function.md` | 写或改注释的示例时 | 正反例：函数声明注释 | 一次只开这一份（142 行），不自动串联。 |
+| `comments/examples/06-declaration-member.md` | 写或改注释的示例时 | 正反例：数据成员 | 一次只开这一份（30 行），不自动串联。 |
+| `comments/examples/07-declaration-predicate.md` | 写或改注释的示例时 | 正反例：布尔查询写主体是否状态 | 一次只开这一份（23 行），不自动串联。 |
 | `comments/examples/08-declaration-struct.md` | 写或改注释的示例时 | 正反例：完整声明：后置条件与轴向 | 一次只开这一份（18 行），不自动串联。 |
-| `comments/examples/09-implementation-body.md` | 写或改注释的示例时 | 正反例：实现注释 | 一次只开这一份（113 行），不自动串联。 |
+| `comments/examples/09-implementation-body.md` | 写或改注释的示例时 | 正反例：实现注释 | 一次只开这一份（131 行），不自动串联。 |
 | `comments/examples/10-implementation-todo.md` | 写或改注释的示例时 | 正反例：TODO | 一次只开这一份（16 行），不自动串联。 |
 | `comments/examples/11-declaration-constant.md` | 写或改注释的示例时 | 正反例：控制序列常量 | 一次只开这一份（25 行），不自动串联。 |
-| `comments/glossary/01-comment-terms.md` | 统一注释术语时 | 注释术语与用词 | 一次只开这一份（93 行），不自动串联。 |
+| `comments/glossary/01-comment-terms.md` | 统一注释术语时 | 注释术语与用词 | 一次只开这一份（97 行），不自动串联。 |
 
 ## design
 
@@ -61,7 +61,7 @@
 | `language/language-basics/02-initialization.md` | 查语言细节时 | 初始化与列表初始化 | 一次只开这一份（33 行），不自动串联。 |
 | `language/language-basics/03-deduction.md` | 查语言细节时 | `auto` 与类型推导 | 一次只开这一份（12 行），不自动串联。 |
 | `language/language-basics/04-const.md` | 查语言细节时 | `const`、`constexpr`、`consteval`、`constinit` | 一次只开这一份（25 行），不自动串联。 |
-| `language/language-basics/05-expressions.md` | 查语言细节时 | 表达式与比较 | 一次只开这一份（46 行），不自动串联。 |
+| `language/language-basics/05-expressions.md` | 查语言细节时 | 表达式与比较 | 一次只开这一份（47 行），不自动串联。 |
 | `language/language-basics/06-functions.md` | 查语言细节时 | 函数、参数与返回值 | 一次只开这一份（19 行），不自动串联。 |
 | `language/language-basics/07-classes.md` | 查语言细节时 | 类、结构体与特殊成员 | 一次只开这一份（15 行），不自动串联。 |
 | `language/language-basics/08-raii.md` | 查语言细节时 | RAII、所有权与移动 | 一次只开这一份（15 行），不自动串联。 |
@@ -77,7 +77,7 @@
 | `language/standard-library/01-containers.md` | 查语言细节时 | 容器选择 | 一次只开这一份（29 行），不自动串联。 |
 | `language/standard-library/02-access.md` | 查语言细节时 | 访问与边界 | 一次只开这一份（11 行），不自动串联。 |
 | `language/standard-library/03-iteration.md` | 查语言细节时 | 迭代与失效 | 一次只开这一份（18 行），不自动串联。 |
-| `language/standard-library/04-algorithms.md` | 查语言细节时 | 算法优先于手写循环 | 一次只开这一份（26 行），不自动串联。 |
+| `language/standard-library/04-algorithms.md` | 查语言细节时 | 遍历、算法与 ranges 的取舍 | 一次只开这一份（34 行），不自动串联。 |
 | `language/standard-library/05-string.md` | 查语言细节时 | `std::string` 与 `std::string_view` | 一次只开这一份（13 行），不自动串联。 |
 | `language/standard-library/06-format.md` | 查语言细节时 | `std::format` 与输出 | 一次只开这一份（88 行），不自动串联。 |
 | `language/standard-library/07-format-ecosystem.md` | 查语言细节时 | `std::format` 的生态、提案与 fmt 关系 | 一次只开这一份（22 行），不自动串联。 |
@@ -103,7 +103,7 @@
 | --- | --- | --- | --- |
 | `layout/01-source-layout.md` | 决定源文件放哪时 | 源码布局 | 一次只开这一份（78 行），不自动串联。 |
 | `layout/02-file-template.md` | 写头文件或实现文件时 | 文件模板 | 一次只开这一份（122 行），不自动串联。 |
-| `layout/03-declaration-order.md` | 排声明顺序时 | 声明顺序与定义签名 | 一次只开这一份（198 行），不自动串联。 |
+| `layout/03-declaration-order.md` | 排声明顺序时 | 声明顺序与定义签名 | 一次只开这一份（202 行），不自动串联。 |
 
 ## naming
 

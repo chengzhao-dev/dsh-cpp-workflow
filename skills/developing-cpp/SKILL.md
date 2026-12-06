@@ -13,7 +13,7 @@ metadata:
 - **负责**：类型、函数与文件的行为和契约；声明与实现；命名；异常；源码注释。
 - **不负责**：`CMakeLists.txt` 与 `cmake/` 开 `engineering`；`running-build.sh`、`.clang-*`、`.vscode/`、`environment.json` 开 `building-cpp`，本技能只读其 `standard`；`.qmd`、仓库 README、Python 与其他文档不打开本技能。
 - **交接**：一次改动跨域时按「源码 → engineering → building-cpp」逐段进入，前一段结论落下再开下一段。只改函数体、命名、异常或注释且入口命令可运行时，第 4 步后只开 `building-cpp` 的通过检查；新增或移动源文件、改库与程序的边界、补测试 target 时，完成前必须开 `engineering` 把文件写进 CMake。
-- **前置**：存在项目技能 `cpp-workflow-project` 时先读它的 `SKILL.md`：工程名、库与程序的边界、阶段表、术语增补与入口命令。语言标准只读该项目 `environment.json` 的 `standard`，项目技能不再单独声明档位；文件缺失或为空时才用新工程默认 C++23；声明 C++20 的工程里不写 C++23 才有的设施。没有项目技能时门禁不会放出本技能，不猜项目约定。
+- **前置**：存在项目技能 `cpp-workflow-project` 时先读它的 `SKILL.md`：工程名、库与程序的边界、阶段表与入口命令。语言标准只读该项目 `environment.json` 的 `standard`，项目技能不再单独声明档位；文件缺失或为空时才用新工程默认 C++23；声明 C++20 的工程里不写 C++23 才有的设施。没有项目技能时门禁不会放出本技能，不猜项目约定。
 - **编码**：源码与构建文件的编码以 `../engineering/references/formatting/01-encoding.md` 为准；行尾与 `.clang-format` 的 `LineEnding` 跟仓库根 `.gitattributes` 与 `.editorconfig`。
 
 ## 三种操作

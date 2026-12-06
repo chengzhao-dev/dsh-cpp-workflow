@@ -1,4 +1,4 @@
-<!-- 读取时机：写或改注释的示例时；读完能回答：正反例：实现注释；预算：一次只开这一份（113 行），不自动串联。 -->
+<!-- 读取时机：写或改注释的示例时；读完能回答：正反例：实现注释；预算：一次只开这一份（131 行），不自动串联。 -->
 # 正反例：实现注释
 
 实现注释只写本层为什么停在这里；声明注释、文件头与配置注释见 `references/comments/examples/` 里的 `04-declaration-file.md`、`01-declaration-class.md` 等案例。
@@ -112,3 +112,21 @@ std::optional<std::string> GetLine(std::istream& input) {
 ```
 
 头文件里已经声明的函数，定义处不再写 `///`；契约留在声明处。只在 `.cpp` 出现、且有参数或返回值的函数，定义上一行写完整契约。
+
+## 简单访问器不写注释
+
+```cpp
+SquareValue Square::GetValue() const {
+    return value_;
+}
+
+void Square::SetValue(SquareValue value) {
+    value_ = value;
+}
+
+bool Square::IsEmpty() const {
+    return value_ == SquareValue::kEmpty;
+}
+```
+
+`square.cpp` 里这三个成员函数只返回或写入成员，契约已在 `square.h` 写清，定义处不再写 `///`；实现注释只在有本层理由时写。

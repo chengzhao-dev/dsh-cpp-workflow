@@ -1,7 +1,7 @@
-<!-- 读取时机：查语言细节时；读完能回答：表达式与比较；预算：一次只开这一份（46 行），不自动串联。 -->
+<!-- 读取时机：查语言细节时；读完能回答：表达式与比较；预算：一次只开这一份（47 行），不自动串联。 -->
 # 表达式与比较
 
-- 比较写成“变量在左、常量在右”：`if (id < kTaskCount)`，不写 Yoda 条件 `if (kTaskCount > id)`；常量与枚举值总在右边。成员与参数比较时，成员状态在左、参数在右，如 `if (current_player_ != move.player)`：判断「轮到谁」以对象自己的状态为起点，参数是被核对的一次输入；成员与常量比较时成员在左，如 `if (value_ != SquareValue::kEmpty)`；参数与常量比较时参数在左。分不清主次时按“读起来的主语”决定，同一段代码保持同一种顺序。
+- 比较默认写成“变量在左、常量在右”：`if (id < kTaskCount)`，不写 Yoda 条件 `if (kTaskCount > id)`；等值比较的常量与枚举值总在右边。范围下界是例外：写成 `0 <= id`，与上界 `id < kTaskCount` 合成半开区间；`0 <=` 不是 Yoda，`0 ==` 才是。成员与参数比较时，成员状态在左、参数在右，如 `if (current_player_ != move.player)`：判断「轮到谁」以对象自己的状态为起点，参数是被核对的一次输入；成员与常量比较时成员在左，如 `if (value_ != SquareValue::kEmpty)`；参数与常量比较时参数在左。分不清主次时按“读起来的主语”决定，同一段代码保持同一种顺序。
 - 同一个值对多个离散取值分派时用 `switch`，不用一串 `if`：值来自枚举或整数常量、分支 3 个以上、分支体短。封闭枚举的 `switch` 只有两种：每个取值做不同事的是穷举分派；多个具名值做同一次写入、其余一律拒绝的是值域白名单。范围比较、布尔组合，或只有 1–2 个分支时用 `if`。
 - `if` / `for` / `while` / `do` 即使只有一条语句也写花括号。`case` 不照搬：单条 `return`、`break`、`continue` 或 `throw` 不加花括号；这一支有声明，或不止一条语句时，才用花括号把声明收进这一支。连续几个 `case` 共用一条语句时不加花括号，也不写 `[[fallthrough]]`。
 - 穷举分派：枚举的全部分支都写 `case`，不写 `default`。需要出口时，`std::unreachable()` 放在 `switch` 右花括号之后、紧挨着它，中间不空行。头文件是 `<utility>`，C++23；更低标准写 `assert(false)` 或 `std::abort()`。不放进 `default`，也不写 `throw` 兜底；值域白名单是唯一例外，见下条。`default` 会让 `-Wswitch` 不再报告新增枚举值。
@@ -11,13 +11,13 @@
 - 同一类值有 3 个以上时用数组加下标，不写 `value0`、`value1`、`value2`：`std::array<SquareValue, 3> values{};` 配合 `values.at(i)`；成组的常量数据写成 `std::array<Line, 8> kLines` 再由循环消费。只有 1–2 个语义各自独立的值才各起名字。
 - 混合优先级的算术表达式加括号：`(a + b) * c`，不依赖读者记忆优先级。括号是否表达了分组意图，评审时逐条核对。
 - 区间用半开区间 `[low, high)`；判空用 `empty()`，不要用 `size() == 0`。
-- 逻辑表达式按语义分组，一组一个括号；组内的单个比较不再加括号，`&&` 的优先级已经清楚，多加一层反而难核对。
+- 逻辑表达式按语义分组；组内只有单个比较时不加括号，`&&` 的优先级已经清楚，多加一层反而难核对；组内混合其他运算符或需要强调分组时才加括号。
 - 整行在列宽内时写一行；放不下时按组换行，各组对齐。不要把多个否定串成一行。
-- 区间判断按维分组：每一维写「下界 && 上界」并各用一层括号，两组之间在 `&&` 后换行，第二组的 `(` 与第一组的 `(` 对齐；一组内部不拆行，组内不再加括号。只有一维时写一行。
+- 区间判断按维分组：每一维写「下界 && 上界」，两组之间在 `&&` 后换行；组内不拆行。组内只有两个比较时不再加括号，`&&` 的优先级已经清楚；组内混合其他运算符或需要强调分组时才加括号。只有一维时写一行。
 
 ```cpp
-return (position.row >= 0 && position.row < static_cast<int>(kRows)) &&
-       (position.column >= 0 && position.column < static_cast<int>(kColumns));
+return 0 <= position.row && position.row < static_cast<int>(kRowCount) &&
+       0 <= position.column && position.column < static_cast<int>(kColumnCount);
 ```
 
 本项目的 `Square::SetValue` 直接赋值，不做值域白名单：
@@ -34,9 +34,10 @@ void Square::SetValue(SquareValue value) {
 - [ISO C++ `[expr]`](https://eel.is/c++draft/expr)：运算符优先级、求值顺序与未定义行为。
 - [cppreference: Expressions](https://en.cppreference.com/w/cpp/language/expressions)：运算符分类、短路与序列点规则。
 - [C++ Core Guidelines: ES.41](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-expr)：避免容易误读的表达式，必要时加括号。
-- [Style Guide for Writing Comparisons in Conditions](https://www.enyo.de/fw/notes/style-guide-conditions.html)：变化最快、最不确定的一方写在比较左边；常量前置已无必要，且常掩盖本意。
+- [Style Guide for Writing Comparisons in Conditions](https://www.enyo.de/fw/notes/style-guide-conditions.html)：变化最快、最不确定的一方写在比较左边；常量前置在等值比较里已无必要，且常掩盖本意。
 - [提议中的 clang-tidy 检查 `readability-constant-operand-order`](https://github.com/llvm/llvm-project/pull/167158)：仍为 open 的 PR #167158，尚未合入；其方向是现代代码库统一写 `x == 0`，不写 `0 == x`。
-- [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html) 与 [Linux kernel coding style](https://www.kernel.org/doc/html/latest/process/coding-style.html)：示例都用自然语序（`I != E`、`system_state == SYSTEM_RUNNING`），不把常量前置。
+- [C++ Core Guidelines: ES.40](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es40-avoid-complicated-expressions) 与 [OpenCV `Rect_::contains`](https://github.com/opencv/opencv/blob/4.x/modules/core/include/opencv2/core/types.hpp#L1936-L1939)：范围下界写成 `0 <= x`、上界写成 `x < max`；本工作流把下界作为「变量在左」的例外，等值比较仍不写 Yoda。
+- [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html) 与 [Linux kernel coding style](https://www.kernel.org/doc/html/latest/process/coding-style.html)：等值比较的示例用自然语序（`I != E`、`system_state == SYSTEM_RUNNING`），不把常量前置；范围下界不在此列，按上一条。
 - [C++ Core Guidelines: ES.70、ES.78、ES.79](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-expr)：有选择时优先 `switch`；对常量比较，通常比 `if`-`then`-`else` 链更容易优化，并能提示枚举是否覆盖全；不依赖隐式穿透，`default` 只处理常见情况。
 - [LLVM Coding Standards: Don't use default labels in fully covered switches over enumerations](https://llvm.org/docs/CodingStandards.html#don-t-use-default-labels-in-fully-covered-switches-over-enumerations)：全覆盖枚举 `switch` 不写 `default`；需要给编译器出口时在 `switch` 后用 `llvm_unreachable`（对应本项目的 `std::unreachable`）。
 - [Google C++ Style Guide: switch statements](https://google.github.io/styleguide/cppguide.html#switch-statements)：非枚举条件的 `switch` 必须有 `default`；枚举由编译器提醒未覆盖值；`[[fallthrough]]` 必须标注。

@@ -7,7 +7,7 @@
 void DrawMenu(std::ostream& out, std::string_view title,
                             std::span<const std::string_view> options,
                             std::size_t option_index) {
-    constexpr std::size_t kCardInnerWidth = 48;  // 卡片内宽
+    constexpr std::size_t kCardInnerWidth{48};  // 卡片内宽
     out << "╔" << std::string(kCardInnerWidth, '═') << "╗\n";
     // 标题居中、编号、`> ` 指针与整行反显都要在这里再生一遍。
 }
@@ -18,7 +18,7 @@ void DrawMenu(std::ostream& out, std::string_view title,
 **好**：每张选项屏是一份完整的 `constexpr std::string_view` 原始字符串，选中标记直接写在画面里；会话按下标取一份，清屏后写出。
 
 ```cpp
-constexpr std::string_view kMenuHumanSelected = R"(
+constexpr std::string_view kMenuHumanSelected{R"(
 ╔════════════════════════════════╗
 ║            井 字 棋            ║
 ║  ▸ 双人对战                    ║
@@ -26,7 +26,7 @@ constexpr std::string_view kMenuHumanSelected = R"(
 ║  [W/S] 移动   [Enter] 选择     ║
 ║  [Q] 退出                      ║
 ╚════════════════════════════════╝
-)";
+)"};
 constexpr std::array<std::string_view, 2> kMainMenuScreens{kMenuHumanSelected,
                                                                                                                       kMenuComputerSelected};
 ```

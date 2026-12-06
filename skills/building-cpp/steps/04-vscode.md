@@ -33,7 +33,7 @@
 
 键的作用与取值规则只有一份：`../../engineering/references/formatting/04-clangd.md` 的键表。本步只核对落地点：
 
-- `cmake.buildDirectory` 与 `.clangd` 的 `CompilationDatabase` 必须指向同一目录；项目技能声明单一构建目录时两处都写该目录（如 `games/tictactoe/build`），不按编译器分子目录。
+- `cmake.buildDirectory` 与 `.clangd` 的 `CompilationDatabase` 必须指向同一目录；项目技能声明单一构建目录时两处都写该目录，不按编译器分子目录。
 - 资产里 `files.exclude`、`search.exclude`、`files.encoding/eol`、`files.associations`、`editor.formatOnSave`、`[cpp]` / `[c]` 是隐藏与保存行为，按资产原样保留；只改与 `environment.json` 冲突的键。
 
 ## 不写什么

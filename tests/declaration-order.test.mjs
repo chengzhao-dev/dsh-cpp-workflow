@@ -7,7 +7,7 @@ import { checkHeaderOrder, checkPair, cppDefinitions, findClasses } from '../ski
 
 const HEADER = `class Board {
  public:
-  static constexpr int kRowCount = 3;
+  static constexpr int kRowCount{3};
   static bool IsInRange(Position position) noexcept;
   Board() = default;
   Square GetSquare(Position position) const;

@@ -8,7 +8,7 @@
 return false;
 #else
 throw std::out_of_range{std::format("Place: position ({}, {}) out of range for {}x{} board",
-                                    position.row, position.column, kRows, kColumns)};
+                                    position.row, position.column, kRowCount, kColumnCount)};
 #endif
 ```
 

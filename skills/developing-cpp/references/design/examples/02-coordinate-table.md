@@ -7,17 +7,17 @@
 // 差：用循环现写八条线，坐标藏在控制流里。
 std::vector<std::vector<Position>> BuildLines() {
     std::vector<std::vector<Position>> lines;
-    for (int row = 0; row < kRows; ++row) { /* ... */ }
+    for (int row = 0; row < kRowCount; ++row) { /* ... */ }
     // 列与两条对角线再各写一段
     return lines;
 }
 ```
 
-**好**：固定坐标写成具名命名空间里的 `constexpr` 常量表，`HasLine` 与 `PreviewWin` 共用，所以不放进任何一个函数体；方格用 `at()`，整条线 `all_of`、八条线 `any_of`，函数不标 `noexcept`。
+**好**：固定坐标写成命名空间作用域里的 `constexpr` 常量表，`HasLine` 与 `PreviewWin` 共用，所以不放进任何一个函数体；方格用 `at()`，整条线 `all_of`、八条线 `any_of`，函数不标 `noexcept`。
 
 ```cpp
 // board.cpp 的命名空间：行、列、对角线三组，坐标固定。
-constexpr std::array<std::array<Position, 3>, 8> kLines = {{
+constexpr std::array<std::array<Position, 3>, 8> kLines{{
         {{{0, 0}, {0, 1}, {0, 2}}},  // 行 0
         {{{1, 0}, {1, 1}, {1, 2}}},  // 行 1
         {{{2, 0}, {2, 1}, {2, 2}}},  // 行 2

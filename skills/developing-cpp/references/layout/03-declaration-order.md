@@ -1,4 +1,4 @@
-<!-- 读取时机：排声明顺序时；读完能回答：声明顺序与定义签名；预算：一次只开这一份（198 行），不自动串联。 -->
+<!-- 读取时机：排声明顺序时；读完能回答：声明顺序与定义签名；预算：一次只开这一份（202 行），不自动串联。 -->
 # 声明顺序
 
 顺序的作用是让读者先看类型和契约，再看数据。`clang-format` 不管顺序，靠人工和 review 维持。
@@ -12,7 +12,7 @@ public:
     using Tasks = std::array<TaskState, 16>;
 
     // 2. 静态常量
-    static constexpr int kTaskCount = 16;
+    static constexpr int kTaskCount{16};
 
     // 3. 工厂
     static TaskTable CreateEmpty();
@@ -74,8 +74,8 @@ Google、LLVM、OpenCV 都没有规定这一组内部的次序；本工作流补
 ```cpp
 class Board {
 public:
-    static constexpr std::size_t kRows = 3;
-    static constexpr std::size_t kColumns = kRows;
+    static constexpr std::size_t kRowCount{3};
+    static constexpr std::size_t kColumnCount{kRowCount};
 
     [[nodiscard]] static bool IsInRange(const Position& position) noexcept;
     static void CheckInRange(const Position& position);
@@ -106,7 +106,7 @@ public:
 
 namespace taskflow {
 
-inline constexpr int kTaskCount = 16;
+inline constexpr int kTaskCount{16};
 
 enum class TaskState : std::uint8_t { kPending, kActive, kDone };
 
@@ -133,7 +133,7 @@ private:
 ## `.cpp` 的定义顺序
 
 - 本工作流约定：与头文件声明同序，先类型和常量，再自由函数，再成员函数；成员函数按类内声明顺序。Google、LLVM 与 C++ Core Guidelines 都没有规定 `.cpp` 成员定义的次序；这里选同序，是为了让读者能在头文件与实现之间逐项对照。
-- 文件头注释之后先放本文件的 `namespace taskflow {`，再放公共定义；常量仍排在具名命名空间内、成员函数之前；内部链接的写法按 `references/style/01-google-cpp-style.md`，本文不复述。
+- 文件头注释之后先放本文件的 `namespace taskflow {`，再放公共定义；常量仍排在命名空间作用域内、成员函数之前；放具名还是匿名命名空间按 `references/style/01-google-cpp-style.md`，本文不复述。
 - 构造函数、析构函数、拷贝/移动定义通常放在成员函数组最前；如果头文件把某个成员声明在构造函数之前，仍按头文件声明顺序，不把构造函数硬提到前面。校验对就是这种情况：`IsInRange`、`CheckInRange` 定义在 `GetSquareValue` 之前，跟头文件一致。`= default` 的定义放 `.cpp` 时紧跟声明顺序。
 - 不要为了「先编译」重排定义；C++ 不要求定义顺序，读者顺序优先。
 
@@ -169,12 +169,15 @@ private:
 | `private:` 之前 | 1 行 |
 | 命名空间内顶层实体之间 | 1 行 |
 | 函数体内逻辑组之间 | 1 行，最多 1 行 |
+| 函数体内：检查调用与其后依赖它的赋值 / `return` | 0 行 |
 
 连续两个空行视为格式缺陷；`clang-format` 的 `MaxEmptyLinesToKeep: 1` 会压掉，但不要依赖它。
 
 ### 函数体内的空行
 
-- 每个以 `return` / `throw` 结束的守卫各自成组，守卫组之间空 1 行；同一次检查拆成取值、判断与返回多条语句时组内不空行；守卫组与后续处理之间空 1 行。
+- 每个以 `return` / `throw` 结束的 `if` 守卫各自成组，守卫组之间空 1 行；同一次检查拆成取值、判断与返回多条语句时组内不空行；守卫组与后续处理之间空 1 行。
+- `CheckInRange(position);` 这类单条检查调用不算独立守卫：它和紧随其后、依赖它的赋值或 `return` 同属一组，组内不空行。
+- `if` 守卫的对照见 `references/exceptions/01-exception-rules.md` 的 `Game::Place`：守卫之间、守卫与后续处理之间各空 1 行。
 - 取回一个结果并按结果分支的语句连成一组（声明、`if`、`throw` / `return`），组内不空行；这一组与收尾（记录这一步、轮到对方、返回成功）之间空 1 行。
 - 同一组语句不拆：三个校验之后的赋值与 `return` 之间不空行。
 - 只有次序依赖的一对 `if`（`GetWinner`、`JudgeAfterPlace`）之间空 1 行。
@@ -194,6 +197,7 @@ private:
 - [Google C++ Style Guide: Declaration Order](https://google.github.io/styleguide/cppguide.html#Declaration_Order)：类内先 public、再 protected、最后 private；同节内类型、常量、函数、数据成员的先后。
 - [Google C++ Style Guide: Vertical Whitespace](https://google.github.io/styleguide/cppguide.html#Vertical_Whitespace)：垂直留白越少越好；空行用来分隔逻辑分组，函数体首尾不留空行，函数体内不随意加空行。
 - [C++ Core Guidelines: NL.16](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#rl-order)：类型、构造/赋值/析构、函数、数据成员的传统次序。
+- [OpenCV Coding Style Guide](https://github.com/opencv/opencv/wiki/Coding_Style_Guide)：只要求单个文件风格一致；OpenCV 的 `CV_Assert` 与 Abseil 的 `assert` 后直接 `return`，不插空行，作为主流写法的参考。
 - [cppreference: 构造函数](https://en.cppreference.com/w/cpp/language/constructor)：非静态数据成员按声明顺序初始化，与 mem-initializer 列表顺序无关。
 - [LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html)：只要求每个 `.cpp` 先包含定义其接口的头文件，没有规定成员定义的先后；上一条「与头文件声明同序」因此是本工作流约定，不冒充外部标准。
 - 本工作流在「校验对的位置」上偏离第一条与第三条：把 `static` 的 `Is*` / `Check*` 校验对提到构造函数之前，其余 `static` 函数仍按上两条放在构造函数之后；偏离理由与边界见该节。

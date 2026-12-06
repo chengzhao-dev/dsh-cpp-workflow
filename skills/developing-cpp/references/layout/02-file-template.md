@@ -48,7 +48,7 @@
 
 namespace project {
 
-inline constexpr int kThingCount = 3;
+inline constexpr int kThingCount{3};
 
 enum class ThingState : std::uint8_t { kIdle, kBusy };
 

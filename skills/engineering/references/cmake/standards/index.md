@@ -1,7 +1,7 @@
 <!-- 读取时机：配 CMake 或工具链时；读完能回答：语言标准档案；预算：一次只开这一份（144 行），不自动串联。 -->
 # 语言标准档案
 
-本工作流默认 **C++23**，但一个工程只选一个 `standard`，不为同一份源码承诺“同时兼容 C++11–C++23”。标准是项目级事实，写在项目的 `environment.json`（本书在 `.agents/skills/cpp-workflow-project/environment.json`；目录名也接受 `cpp_workflow_project`）。
+本工作流默认 **C++23**，但一个工程只选一个 `standard`，不为同一份源码承诺“同时兼容 C++11–C++23”。标准是项目级事实，写在项目技能目录的 `environment.json`（目录名也接受 `cpp_workflow_project`）。
 
 各档的编译器下限、能用/不能假设、降档要改什么集中在 [versions.md](versions.md)；`c++11/`–`c++23/` 只保留这一档的 `cmake-snippet.cmake`。模板仍然只有一套公共骨架，靠 `__cplusplus` 条件选择实现，不复制五份模板。
 

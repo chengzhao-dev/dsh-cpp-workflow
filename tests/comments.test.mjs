@@ -182,14 +182,16 @@ test('简单类可以只写类注释', () => {
     const text = file(
         '/// @brief 方格类。',
         '///',
-        '/// 表示井字棋棋盘上的一个方格，并保存该方格当前的取值。',
+        '/// 井字棋棋盘上的一个方格。',
         '///',
         '/// 默认初始化为空方格。',
         'class Square {',
         'public:',
         '    Square() = default;',
         '',
-        '    SquareValue GetValue() const;',
+        '    [[nodiscard]] SquareValue GetValue() const;',
+        '',
+        '    [[nodiscard]] bool IsEmpty() const;',
         '',
         'private:',
         '    SquareValue value_{SquareValue::kEmpty};',
@@ -198,19 +200,37 @@ test('简单类可以只写类注释', () => {
     assert.deepEqual(rules(text), [])
 })
 
+test('类型职责可以不写「表示」', () => {
+    const noun = file(
+        '/// @brief 方格类。',
+        '///',
+        '/// 井字棋棋盘上的一个方格。',
+        'class Square {};',
+    )
+    assert.deepEqual(rules(noun), [])
+
+    const judgment = file(
+        '/// @brief 方格类。',
+        '///',
+        '/// `Square` 是井字棋棋盘上的一个方格。',
+        'class Square {};',
+    )
+    assert.deepEqual(rules(judgment), [])
+})
+
 test('简单类可以保留成员注释', () => {
     const text = file(
         '/// @brief 方格类。',
         '///',
-        '/// 表示井字棋棋盘上的一个方格。',
+        '/// 井字棋棋盘上的一个方格。',
         'class Square {',
         'public:',
         '    /// 默认构造函数：初始化为空方格。',
         '    Square() = default;',
         '',
-        '    /// 获取当前存储的方格值。',
+        '    /// 获取方格的值。',
         '    ///',
-        '    /// @return 方格当前的值。',
+        '    /// @return 当前存储的方格值。',
         '    [[nodiscard]] SquareValue GetValue() const;',
         '',
         '    /// 设置方格值，覆盖原值。',
@@ -224,7 +244,7 @@ test('简单类可以保留成员注释', () => {
         '    [[nodiscard]] bool IsEmpty() const;',
         '',
         'private:',
-        '    /// 方格的值，默认为空。',
+        '    /// 方格值。',
         '    SquareValue value_{SquareValue::kEmpty};',
         '};',
     )
@@ -283,13 +303,13 @@ test('控制序列常量写名词短语并补出额外效果', () => {
         'inline constexpr std::string_view kEnterAlternateScreen = "\\033[?1049h";',
     )
     assert.deepEqual(rules(action), ['constant-sequence-first'])
-    const missing = file('inline constexpr std::string_view kHideCursor = "\\033[?25l";')
+    const missing = file('inline constexpr std::string_view kHideCursor{"\\033[?25l"};')
     assert.deepEqual(rules(missing), ['constant-comment-missing'])
     const good = file(
         '/// 进入备用屏幕的控制序列：保存光标后切换到备用缓冲区。',
-        'inline constexpr std::string_view kEnterAlternateScreen = "\\033[?1049h";',
+        'inline constexpr std::string_view kEnterAlternateScreen{"\\033[?1049h"};',
         '/// 隐藏光标的控制序列。',
-        'inline constexpr std::string_view kHideCursor = "\\033[?25l";',
+        'inline constexpr std::string_view kHideCursor{"\\033[?25l"};',
     )
     assert.deepEqual(rules(good), [])
     const blockBad = [
@@ -301,10 +321,15 @@ test('控制序列常量写名词短语并补出额外效果', () => {
         '/**',
         ' * 清屏。',
         ' */',
-        'inline constexpr std::string_view kClearDisplay = "\\033[2J";',
+        'inline constexpr std::string_view kClearDisplay{"\\033[2J"};',
         '',
     ].join('\n')
     assert.ok(rules(blockBad, { commentStyle: 'block' }).includes('constant-sequence-first'))
+    const character = file(
+        '/// 进入备用屏幕的控制序列：保存光标后切换到备用缓冲区。',
+        "inline constexpr char kEscape{'\\033'};",
+    )
+    assert.deepEqual(rules(character), [])
 })
 
 test('同一分组内的 Doxygen 标签之间不空行', () => {
@@ -350,13 +375,19 @@ test('摘要与标签块之间必须空行', () => {
     assert.deepEqual(rules(ok), [])
 })
 
-test('类型注释不写领域尺寸', () => {
-    for (const phrase of ['3×3 个格子。', '九个方格。', '九个格子。', '3 行 3 列。', '边长固定为 3。']) {
-        const sized = file('/// 井字棋棋盘。', '///', `/// ${phrase}`, 'class Board {};')
-        assert.deepEqual(rules(sized), ['domain-size'], phrase)
-    }
-    const ok = file('/// 井字棋棋盘。', 'class Board {};')
-    assert.deepEqual(rules(ok), [])
+test('固定尺寸容器可以写领域尺寸，值类型不写', () => {
+    const board = file('/// 井字棋棋盘。', '///', '/// 3×3 的方格阵列。', 'class Board {', '    std::array<Square, 9> squares_{};', '};')
+    assert.deepEqual(rules(board), [])
+    const value = file('/// 井字棋棋盘。', '///', '/// 3×3 的方格阵列。', 'struct Square {', '    SquareValue value_{};', '};')
+    assert.deepEqual(rules(value), ['domain-size'])
+    const boardCn = file('/// 井字棋棋盘。', '///', '/// 三行三列的方格阵列。', 'class Board {', '    std::array<Square, 9> squares_{};', '};')
+    assert.deepEqual(rules(boardCn), [])
+    const valueCn = file('/// 井字棋棋盘。', '///', '/// 三行三列的方格阵列。', 'struct Square {', '    SquareValue value_{};', '};')
+    assert.deepEqual(rules(valueCn), ['domain-size'])
+    const local = file('/// 井字棋棋盘。', '///', '/// 3×3 的方格阵列。', 'class Board {', '    void Reset() {', '        int cells[9]{};', '    }', '};')
+    assert.deepEqual(rules(local), ['domain-size'])
+    const plain = file('/// 井字棋棋盘。', 'class Board {};')
+    assert.deepEqual(rules(plain), [])
 })
 
 test('谓词首句写主体是否状态', () => {

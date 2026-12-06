@@ -16,4 +16,4 @@ std::erase_if(values, [](int value) { return value % 2 == 0; });
 
 - [ISO C++ `[container.requirements]`](https://eel.is/c++draft/container.requirements)：插入、删除与 rehash 对迭代器/引用的影响。
 - [cppreference: Iterator invalidation](https://en.cppreference.com/w/cpp/container#Iterator_invalidation)：各容器的失效条件。
-- [C++ Core Guidelines: SL.con.3](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-stdlib)：用算法与范围操作替代手写遍历。
+- [C++ Core Guidelines: ES.71](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#es71-prefer-a-range-for-statement-to-a-for-statement-when-there-is-a-choice)：有选择时优先范围 `for`。

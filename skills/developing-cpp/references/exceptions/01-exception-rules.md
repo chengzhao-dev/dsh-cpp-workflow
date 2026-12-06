@@ -57,7 +57,7 @@ PlaceResult Game::Place(Move move) {
         return PlaceResult::kOccupiedSquare;
     }
 
-    history_.reserve(Board::kSquares);
+    history_.reserve(Board::kSquareCount);
     board_.SetSquareValue(move.position, target_square_value);
     history_.push_back(move);
     current_player_ = PlayerToOpponent(current_player_);
@@ -73,7 +73,7 @@ PlaceResult Game::Place(Move move) {
 void Board::CheckInRange(const Position& position) {
     if (!IsInRange(position)) {
         throw std::out_of_range{std::format("Board::CheckInRange: position ({}, {}) out of range for {}x{} board",
-                                            position.row, position.column, kRows, kColumns)};
+                                            position.row, position.column, kRowCount, kColumnCount)};
     }
 }
 ```
@@ -158,7 +158,7 @@ int main() {
 
 ```cpp
 throw std::out_of_range{std::format("Board::CheckInRange: position ({}, {}) out of range for {}x{} board",
-                                    position.row, position.column, kRows, kColumns)};
+                                    position.row, position.column, kRowCount, kColumnCount)};
 throw ParseError{"ParseConfig: line has no key"};
 ```
 

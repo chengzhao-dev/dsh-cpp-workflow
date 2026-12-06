@@ -72,9 +72,9 @@
 | clang | `build/clang/` | `build/clang/compile_commands.json` |
 | gcc | `build/gcc/` | `build/gcc/compile_commands.json` |
 | 当前 | `build/` | `build/compile_commands.json` → 上面之一的符号链接 |
-| 单一目录 | 项目声明的目录（如 `games/tictactoe/build/`） | `<build-dir>/compile_commands.json`，不建符号链接 |
+| 单一目录 | 项目声明的目录 | `<build-dir>/compile_commands.json`，不建符号链接 |
 
-一次 configure 只用一个编译器；切换编译器时用另一个目录，不要在同一目录里改 `CMAKE_CXX_COMPILER` 后复用缓存。项目技能声明单一构建目录时以项目为准（本书 `games/tictactoe/build/`），此时不建 `build/clang` 与 `build/gcc`，编译数据库仍在 `<build-dir>/compile_commands.json`。
+一次 configure 只用一个编译器；切换编译器时用另一个目录，不要在同一目录里改 `CMAKE_CXX_COMPILER` 后复用缓存。项目技能声明单一构建目录时以项目为准，此时不建 `build/clang` 与 `build/gcc`，编译数据库仍在 `<build-dir>/compile_commands.json`。
 
 ## 活动校验
 

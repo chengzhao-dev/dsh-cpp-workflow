@@ -1,7 +1,7 @@
 <!-- 读取时机：查语言细节时；读完能回答：术语；预算：一次只开这一份（89 行），不自动串联。 -->
 # 术语
 
-代码标识符用英文；注释和说明用中文时，同一个概念只用一种译法。下表是本项目的默认译法，项目技能可以增补，但不要改已有词的含义。标识符怎么拼（大小写、前缀、语义角色）见 `references/naming/01-identifier-names.md`；本表只管术语译法与近义词辨析。
+代码标识符用英文；注释和说明用中文时，同一个概念只用一种译法。下表是本项目的默认译法，不要改已有词的含义。标识符怎么拼（大小写、前缀、语义角色）见 `references/naming/01-identifier-names.md`；本表只管术语译法与近义词辨析。
 
 | 英文 | 中文 | 说明 |
 | --- | --- | --- |
@@ -31,7 +31,7 @@
 | warning-as-error | 警告即错误 | 把警告当失败处理，避免积累 |
 | undefined behavior | 未定义行为 | 标准不规定结果，必须避免 |
 | half-open range | 半开区间 | `[begin, end)`，包含 begin 不包含 end |
-| Yoda condition | 尤达条件 | 常量写在左侧的比较，如 `0 == x`；写法规则见 `references/language/language-basics/05-expressions.md` |
+| Yoda condition | 尤达条件 | 常量写在左侧的等值比较，如 `0 == x`；范围下界 `0 <= x` 不算 Yoda，写法见 `references/language/language-basics/05-expressions.md` |
 | out-parameter | 输出参数 | 通过引用/指针返回结果；优先用返回值替代 |
 | access control | 访问控制 | `public` / `protected` / `private` 决定谁能使用成员 |
 | data member | 数据成员 | 属于对象的数据；不要叫「成员变量」 |

@@ -9,7 +9,7 @@
 | `constinit` | 静态或线程存储期变量在编译期完成初始化 | 全局、静态与 `thread_local` 变量 |
 | `inline constexpr` | 头文件里可共享的编译期常量，避免 ODR 问题 | 命名空间作用域常量 |
 
-- 共享常量写在头文件的命名空间作用域：`inline constexpr int kMaxRows = 3;`，不要用 `#define`。`.cpp` 里非 `inline`、非 `extern` 的命名空间作用域 `constexpr` 已有内部链接。
+- 共享常量写在头文件的命名空间作用域：`inline constexpr int kMaxRows{3};`，不要用 `#define`。`.cpp` 里非 `inline`、非 `extern` 的命名空间作用域 `constexpr` 已有内部链接。
 - `constexpr` 函数在首次声明处隐式 `inline`，用到它的翻译单元都必须看见定义，所以定义放头文件；只写在 `.cpp` 里会让其他翻译单元的调用成为不要求诊断的不合规程序。
 - 不要给所有函数加 `constexpr`；只有确实需要在编译期使用、且实现满足约束时才加。
 - `constinit` 只保证初始化时机，不保证不可修改；需要不可修改时同时写 `const`。

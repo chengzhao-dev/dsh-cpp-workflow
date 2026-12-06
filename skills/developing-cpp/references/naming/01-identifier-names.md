@@ -12,7 +12,7 @@
 | 变量 / 参数 | snake_case | `task_count`, `order` | `TaskCount`, `o` |
 | 类成员 | snake_case + `_` | `tasks_`, `orders_` | `m_tasks`, `tasks` |
 | 结构体成员 | snake_case，无尾随 `_` | `name`, `priority` | `name_`, `priority_` |
-| 编译期常量 / 枚举子 | `k` + PascalCase | `kRows`, `kSquares`, `Order::kDraft` | `TASK_COUNT`, `Draft` |
+| 编译期常量 / 枚举子 | `k` + PascalCase | `kRowCount`, `kSquareCount`, `Order::kDraft` | `TASK_COUNT`, `Draft` |
 | 命名空间 | snake_case | `taskflow`, `warehouse` | `Taskflow`, `Warehouse` |
 | 宏 | 全大写 + 项目前缀，尽量不用 | `CPP_WORKFLOW_ASSERT` | `ASSERT` |
 | 模板类型参数 | PascalCase | `T`, `Item` | `t`, `item_t` |
@@ -34,8 +34,8 @@
 
 - 函数名用「动词 + 对象」：`ChooseRandomPosition`、`PlaceAt`、`GetCurrentPlayer`；不要只写动词（`Choose`）或只写对象（`RandomPosition`）。算法、数学或协议的既有专名保留原词，不拆成动词 + 对象，例如 `Minimax`。
 - 容器用复数，并把元素写进名字：`empty_positions`、`moves`；不要写 `empties` 这类省略元素的缩写。
-- 计数带对象：`empty_count`、`move_count`；不要只写 `count`。
-- 常量按同一套词根成组：行数、列数与方格数写 `kRows`、`kColumns`、`kSquares`，三个名字并排就能读出 3 × 3 = 9。
+- 运行期计数带对象：`empty_count`、`move_count`；不要只写 `count`。
+- 常量按同一套词根成组：行数、列数与方格数用 Count 结尾，写 `kRowCount`、`kColumnCount`、`kSquareCount`，三个名字并排就能读出 3 × 3 = 9；容器仍用复数（`squares_`、`moves`），运行期计数用单数 + `_count`（`move_count`），同一个复数后缀不同时承担数量与容器两种角色。
 - 不删字母缩写：`distribution` 不写 `dist`；`position` 的写法见上一条与 [glossary/02-position.md](glossary/02-position.md)。
 - 可能选不中时返回 `std::optional`：`ChoosePosition`、`ChooseRandomPosition`、`ChooseBestPosition` 没有合法选择时返回 `std::nullopt`，不返回哨兵位置。
 - 共享资源访问器用名词短语（`RandomEngine`），不写 `GetRandomEngine`；`Get` 留给类里直接返回成员的查询。

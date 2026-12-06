@@ -12,7 +12,7 @@ public:
 
 private:
     /// 方格数组：按行优先排列。
-    std::array<Square, kSquares> squares_{};
+    std::array<Square, kSquareCount> squares_{};
 };
 ```
 

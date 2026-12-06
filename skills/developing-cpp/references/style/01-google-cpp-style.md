@@ -39,7 +39,7 @@
 - 类内声明顺序见 `references/layout/03-declaration-order.md`；特殊成员 `= default` / `= delete` 的位置见 `references/layout/02-file-template.md`。
 - 查询成员的尾部 `const` 与结果对象的 `[[nodiscard]]` 见 `references/language/value-types/06-const-method.md`、`07-nodiscard.md`。
 - 所有权与裸 `new` / `delete` 见 `references/language/language-basics/08-raii.md`；四种 `*_cast` 与禁止 C 风格转换见 `references/language/value-types/02-signed.md`。
-- `.cpp` 里不需要外部引用的 `constexpr` 直接放具名命名空间；仅一个函数使用时才用函数内 `static constexpr`；函数和类型仍放匿名命名空间。
+- `.cpp` 里不需要外部引用的 `constexpr` 放在命名空间作用域，具名或匿名命名空间都可以：普通 `.cpp` 里非 `inline` 的两种写法都已有内部链接，命名空间作用域不再加 `static`。仅一个函数使用、且不是文件级表的常量，才用函数内 `static constexpr`；函数和类型仍放匿名命名空间。
 - 一个 `.cpp` 只写一个匿名命名空间，公开函数的定义放在它后面。
 - 只给本翻译单元用的函数和类型放唯一的匿名命名空间，不用文件作用域 `static` 隐藏函数：LLVM 与 Mozilla 的规范偏好 `static`，Chromium、C++ Core Guidelines SF.22、MISRA C++:2023 6.5.2 与 Abseil Tip 186 用匿名命名空间，本工作流跟后面这一组。
 - 类的 `static` 成员函数没有内部链接，不能用来隐藏实现；函数内 `static` 对象只表示静态存储期，不表示内部链接。
@@ -58,7 +58,7 @@
 ## 表达式与整数
 
 - 比较不写 Yoda 形式：`x == 0`、`task == TaskState::kPending`；不要写 `0 == x`、`nullptr == p`。
-- 半开区间写成两个「变量在左」的比较：`id >= 0 && id < kTaskCount`；不要写 `0 <= id`。
+- 半开区间写成 `0 <= id && id < kTaskCount`：下界常量在左，上界变量在左；`0 <=` 是区间写法，不是 Yoda 条件，等值比较仍写 `x == 0`，不写 `0 == x`。
 - 混合优先级算术加显式括号，让读代码的人不必先还原优先级；默认 Checks 不含 `readability-math-missing-parentheses`，这条靠评审。
 - 内建整数默认用 `int`；需要确定宽度时用 `<cstdint>` 的 `std::int32_t`、`std::int64_t` 等（可省略 `std::` 前缀），可能到 2^31 的值用 64 位；`std::size_t` / `std::ptrdiff_t` 只用于大小和指针差。不要用无符号类型表达「这个值不会为负」。
 - 封闭状态码用 `enum class`；本项目默认写 `: std::uint8_t`（见 `references/language/value-types/04-enum.md`，有意偏离 Google 的默认 `int`），确需其他 ABI 宽度时写明理由，普通枚举用默认底层类型。枚举值只在必要时显式指定；默认的连续值有利于 `switch` 的实现，也能避免因手写数值而出错（C++ Core Guidelines Enum.8）。枚举值总是带作用域：`OrderResult::kSuccess`。

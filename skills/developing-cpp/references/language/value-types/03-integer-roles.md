@@ -15,10 +15,10 @@
 - 常量容器长度由有符号整数相乘得到时，操作数都是编译期常量，先相乘再整体转换：
 
 ```cpp
-inline constexpr int kBatchSize = 3;
-inline constexpr int kItemsPerBatch = 3;
-inline constexpr std::size_t kItemCount =
-    static_cast<std::size_t>(kBatchSize * kItemsPerBatch);
+inline constexpr int kBatchSize{3};
+inline constexpr int kItemsPerBatch{3};
+inline constexpr std::size_t kItemCount{
+    static_cast<std::size_t>(kBatchSize * kItemsPerBatch)};
 std::array<TaskState, kItemCount> items_{};
 ```
 
@@ -37,15 +37,15 @@ return static_cast<std::size_t>(row) * static_cast<std::size_t>(column_count) +
 
 - 编译期常量走整体转换，运行期值逐个拓宽；尺寸很小时两者结果相同，规则约束的是尺寸或坐标来源变化后的行为。有符号 `int` 溢出是未定义行为，拓宽后整个表达式按无符号回绕，行为有定义。
 - `std::size_t{row}` 不能替代 `static_cast`：`row` 可能为负且不是常量表达式，花括号初始化会因窄化编译失败。先检查范围，再转换。
-- 判断坐标是否落在尺寸范围内时方向相反：把尺寸收成 `int` 再比，不要把坐标拓宽成 `std::size_t`。两个比较都留在 `int` 域，读者核对的是同一组整数；转成无符号后 `-1` 会变成极大的正数，只能靠前面的 `>= 0` 兜住，中间那次转换成了一个看不见的分支。
+- 判断坐标是否落在尺寸范围内时方向相反：把尺寸收成 `int` 再比，不要把坐标拓宽成 `std::size_t`。下界写 `0 <= position.row`，上界写 `position.row < static_cast<int>(kRowCount)`，两个比较都留在 `int` 域；转成无符号后 `-1` 会变成极大的正数，只能靠前面的 `0 <=` 兜住，中间那次转换成了一个看不见的分支。
 
 ```cpp
 // 要：上下界都在 int 域，坐标不转换
-return (position.row >= 0 && position.row < static_cast<int>(kRows)) &&
-       (position.column >= 0 && position.column < static_cast<int>(kColumns));
+return 0 <= position.row && position.row < static_cast<int>(kRowCount) &&
+       0 <= position.column && position.column < static_cast<int>(kColumnCount);
 
 // 不要：把坐标拓宽成无符号再比
-return position.row >= 0 && static_cast<std::size_t>(position.row) < kRows;
+return 0 <= position.row && static_cast<std::size_t>(position.row) < kRowCount;
 ```
 
 前提是尺寸放得进 `int`（棋盘边长这类个位到千位的维数都满足）。容器长度可能超过 `INT_MAX` 时不能用这条，改用 `std::cmp_less`。`[]` 前的下标仍要收成 `std::size_t`，那是「已经证明合法之后取值」，见 `09-subscript.md`。
