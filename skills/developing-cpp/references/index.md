@@ -8,19 +8,23 @@
 | 文件 | 读取时机 | 读完能回答 | 预算 |
 | --- | --- | --- | --- |
 | `comments/01-comment-rules.md` | 写或改注释时 | 注释：写什么 | 一次只开这一份（239 行），不自动串联。 |
-| `comments/02-style.md` | 写或改注释时 | 注释的结构、版式与措辞 | 一次只开这一份（123 行），不自动串联。 |
-| `comments/examples/01-declaration-class.md` | 写或改注释的示例时 | 正反例：类型注释：概念与约定，不是功能清单 | 一次只开这一份（113 行），不自动串联。 |
-| `comments/examples/02-declaration-constructor.md` | 写或改注释的示例时 | 正反例：构造函数与析构函数：标签 + 职责 | 一次只开这一份（31 行），不自动串联。 |
+| `comments/02-style.md` | 写或改注释时 | 注释的结构、版式与措辞 | 一次只开这一份（124 行），不自动串联。 |
+| `comments/examples/01-declaration-class.md` | 写或改注释的示例时 | 正反例：类型注释：概念与约定，不是功能清单 | 一次只开这一份（117 行），不自动串联。 |
+| `comments/examples/02-declaration-constructor.md` | 写或改注释的示例时 | 正反例：构造函数与析构函数：标签 + 职责 | 一次只开这一份（35 行），不自动串联。 |
 | `comments/examples/03-declaration-enum.md` | 写或改注释的示例时 | 正反例：枚举 | 一次只开这一份（51 行），不自动串联。 |
-| `comments/examples/04-declaration-file.md` | 写或改注释的示例时 | 正反例：文件头与注释边界 | 一次只开这一份（78 行），不自动串联。 |
-| `comments/examples/05-declaration-function.md` | 写或改注释的示例时 | 正反例：函数声明注释 | 一次只开这一份（142 行），不自动串联。 |
+| `comments/examples/04-declaration-file.md` | 写或改注释的示例时 | 正反例：文件头与注释边界 | 一次只开这一份（88 行），不自动串联。 |
+| `comments/examples/05-declaration-function.md` | 写或改注释的示例时 | 正反例：函数声明注释 | 一次只开这一份（140 行），不自动串联。 |
 | `comments/examples/06-declaration-member.md` | 写或改注释的示例时 | 正反例：数据成员 | 一次只开这一份（30 行），不自动串联。 |
 | `comments/examples/07-declaration-predicate.md` | 写或改注释的示例时 | 正反例：布尔查询写主体是否状态 | 一次只开这一份（23 行），不自动串联。 |
 | `comments/examples/08-declaration-struct.md` | 写或改注释的示例时 | 正反例：完整声明：后置条件与轴向 | 一次只开这一份（18 行），不自动串联。 |
 | `comments/examples/09-implementation-body.md` | 写或改注释的示例时 | 正反例：实现注释 | 一次只开这一份（131 行），不自动串联。 |
 | `comments/examples/10-implementation-todo.md` | 写或改注释的示例时 | 正反例：TODO | 一次只开这一份（16 行），不自动串联。 |
 | `comments/examples/11-declaration-constant.md` | 写或改注释的示例时 | 正反例：控制序列常量 | 一次只开这一份（25 行），不自动串联。 |
-| `comments/glossary/01-comment-terms.md` | 统一注释术语时 | 注释术语与用词 | 一次只开这一份（97 行），不自动串联。 |
+| `comments/examples/12-canonical-square.md` | 写或改注释的示例时 | 完整案例：square.h 与 square.cpp | 一次只开这一份（108 行），不自动串联。 |
+| `comments/examples/13-canonical-position.md` | 写或改注释的示例时 | 完整案例：position.h | 一次只开这一份（74 行），不自动串联。 |
+| `comments/examples/14-canonical-board.md` | 写或改注释的示例时 | 完整案例：board.h | 一次只开这一份（127 行），不自动串联。 |
+| `comments/examples/15-canonical-board-source.md` | 写或改注释的示例时 | 完整案例：board.cpp | 一次只开这一份（125 行），不自动串联。 |
+| `comments/glossary/01-comment-terms.md` | 统一注释术语时 | 注释术语与用词 | 一次只开这一份（99 行），不自动串联。 |
 
 ## design
 
@@ -102,7 +106,7 @@
 | 文件 | 读取时机 | 读完能回答 | 预算 |
 | --- | --- | --- | --- |
 | `layout/01-source-layout.md` | 决定源文件放哪时 | 源码布局 | 一次只开这一份（78 行），不自动串联。 |
-| `layout/02-file-template.md` | 写头文件或实现文件时 | 文件模板 | 一次只开这一份（122 行），不自动串联。 |
+| `layout/02-file-template.md` | 写头文件或实现文件时 | 文件模板 | 一次只开这一份（123 行），不自动串联。 |
 | `layout/03-declaration-order.md` | 排声明顺序时 | 声明顺序与定义签名 | 一次只开这一份（202 行），不自动串联。 |
 
 ## naming
@@ -115,7 +119,7 @@
 | `naming/examples/05-naming-lookup.md` | 命名示例时 | 正反例：查找与读取 | 一次只开这一份（18 行），不自动串联。 |
 | `naming/examples/06-naming-lower-layer.md` | 命名示例时 | 正反例：下层类型不要借用上层词汇 | 一次只开这一份（45 行），不自动串联。 |
 | `naming/examples/07-naming-multiple-return.md` | 命名示例时 | 正反例：多返回值 | 一次只开这一份（20 行），不自动串联。 |
-| `naming/examples/08-naming-player-value.md` | 命名示例时 | 正反例：玩家与方格的值 | 一次只开这一份（15 行），不自动串联。 |
+| `naming/examples/08-naming-player-value.md` | 命名示例时 | 正反例：玩家与方格值 | 一次只开这一份（15 行），不自动串联。 |
 | `naming/examples/09-naming-predicate.md` | 命名示例时 | 正反例：谓词与 Lambda | 一次只开这一份（18 行），不自动串联。 |
 | `naming/examples/11-naming-responsibility.md` | 命名示例时 | 正反例：名字与职责 | 一次只开这一份（19 行），不自动串联。 |
 | `naming/examples/12-naming-role.md` | 命名示例时 | 正反例：语义角色 | 一次只开这一份（21 行），不自动串联。 |

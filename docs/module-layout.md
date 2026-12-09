@@ -115,7 +115,11 @@ developing-cpp/
 │   │   │   ├── 08-declaration-struct.md
 │   │   │   ├── 09-implementation-body.md
 │   │   │   ├── 10-implementation-todo.md
-│   │   │   └── 11-declaration-constant.md
+│   │   │   ├── 11-declaration-constant.md
+│   │   │   ├── 12-canonical-square.md
+│   │   │   ├── 13-canonical-position.md
+│   │   │   ├── 14-canonical-board.md
+│   │   │   └── 15-canonical-board-source.md
 │   │   ├── glossary/
 │   │   │   └── 01-comment-terms.md
 │   │   ├── 01-comment-rules.md

@@ -1,4 +1,4 @@
-<!-- 读取时机：写或改注释的示例时；读完能回答：正反例：函数声明注释；预算：一次只开这一份（142 行），不自动串联。 -->
+<!-- 读取时机：写或改注释的示例时；读完能回答：正反例：函数声明注释；预算：一次只开这一份（140 行），不自动串联。 -->
 # 正反例：函数声明注释
 
 ## 第一句：函数做什么
@@ -16,13 +16,13 @@ SquareValue GetSquareValue(const Position& position) const;
 **好**：
 
 ```cpp
-/// 获取指定方格的值。
+/// 获取指定坐标上的方格值。
 ///
 /// @param position 待读取的坐标。
 ///
 /// @return 方格当前存储的值。
 ///
-/// @throws std::out_of_range 坐标不在棋盘范围内时抛出。
+/// @throws std::out_of_range 坐标不在棋盘内时抛出。
 SquareValue GetSquareValue(const Position& position) const;
 ```
 
@@ -31,13 +31,13 @@ SquareValue GetSquareValue(const Position& position) const;
 **好**（返回值是一个范围，前置条件用 `@pre`）：
 
 ```cpp
-/// 计算行列坐标在方格数组中的下标。
+/// 计算坐标在方格数组中的下标。
 ///
-/// @param position 待计算的行列坐标。
+/// @param position 待计算的坐标。
 ///
 /// @return 按行优先顺序计算的下标，取值范围为 `[0, kSquareCount)`。
 ///
-/// @pre 调用方保证行列坐标在棋盘内。
+/// @pre 调用方保证坐标在棋盘内。
 [[nodiscard]] static constexpr std::size_t ToIndex(const Position& position);
 ```
 
@@ -55,15 +55,13 @@ bool operator==(const Position& other) const = default;
 ```cpp
 /// 相等运算符。
 ///
-/// 当两个坐标的行号与列号都相同时返回 true。
+/// @param other 另一个坐标。
 ///
-/// @param other 另一个行列坐标。
-///
-/// @return 成立时返回 true，否则返回 false。
+/// @return 当两个坐标的行号与列号都相同时返回 true，否则返回 false。
 bool operator==(const Position& other) const = default;
 ```
 
-布尔查询的第一句写「主体是否状态」，也可以在句首加「查询」，写成「查询主体是否状态」；「查询」只读取状态、不产生诊断，句中有「是否」，句首不用「检查」「判断」「校验」「验证」，让读者先看到被检查的条件；`operator==` 写「相等运算符。」，第二句说明成立条件。
+布尔查询的第一句写「主体是否状态」，也可以在句首加「查询」或「判断」，写成「查询主体是否状态」「判断主体是否状态」；「查询」「判断」都只读取状态、不产生诊断，句中有「是否」，句首不用「检查」「校验」「验证」，让读者先看到被判断的条件；`operator==` 写「相等运算符。」，成立条件直接写进 `@return`，不另写第二句。
 
 函数注释不写 `@brief`：在本项目的注释规则里，`@brief` 只用于文件头、类型注释，以及构造函数与析构函数可选的标签行写法；普通函数、成员函数与运算符都从第一段直接写动作、正常结果或查询条件。
 

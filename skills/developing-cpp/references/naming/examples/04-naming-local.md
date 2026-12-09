@@ -36,7 +36,7 @@ Game search_game = game;
 | `undone` | `is_undone` | 布尔用 `is_` |
 | `better` | `is_better` | 布尔用 `is_` |
 | `work` | `search_game` | 副本写明用途，不写 `work` |
-| `marks` | `line_values` | 容器按内容命名；这是一条线上的三个方格的值 |
+| `marks` | `line_values` | 容器按内容命名；这是一条线上的三个方格值 |
 | `target_mark` | `target_square_value` | 角色与类型都写进名字 |
 | `frames` | `boards` | 容器里装的是 `Board` |
 | `rule` | `separator` | 字符串的用途是分隔线，不是规则 |

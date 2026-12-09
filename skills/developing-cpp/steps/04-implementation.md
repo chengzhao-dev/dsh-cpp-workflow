@@ -10,18 +10,18 @@
 - 按「准备 → 操作 → 收尾」排列语句，用空行分组；组与组之间的空行表达阶段，同一次检查的取值、判断与返回不插空行，守卫之间怎么空见 `references/layout/03-declaration-order.md`「函数体内的空行」。
 - `.cpp` 里的定义顺序跟配对头文件，常量与匿名命名空间的归属同见 `references/layout/03-declaration-order.md`「`.cpp` 的定义顺序」与 `references/style/01-google-cpp-style.md`；不为先编译、也不按调用频率重排。
 - 同一文件里的函数按同一套分段约定，不一半分段、一半完全不留注释；一条直路的短函数不加分段注释，阶段怎么分见 `references/layout/03-declaration-order.md`「函数体内的空行」。
-- `.cpp` 的第一个 include 是自己的配对头，然后直接包含本文件用到的标准库头，不依赖公共头转发声明。包含顺序见 `references/style/01-google-cpp-style.md`，文件槽位见 `references/layout/02-file-template.md`。
+- `.cpp` 的第一个 include 是自己的配对头，然后直接包含本文件用到的标准库头与本项目头，不依赖配对头或其他头的传递包含。包含顺序见 `references/style/01-google-cpp-style.md`，文件槽位见 `references/layout/02-file-template.md`。
 - 函数体注释用 `//`，不用 `///`：体内 `///` 会接到该函数的 Doxygen 详细说明后面。写哪些句、阶段注释、单表达式函数与关键局部表的处理见 `references/comments/01-comment-rules.md`「实现：阶段边界与为什么」。`.cpp` 里只在 .cpp 出现的函数才写 `///` 完整契约；头文件已声明的定义处不写 `///`。
 - 什么时候在 `if` 上方加一句：多条独立拒绝（如 `Game::Place`）不逐条注释，只有失败结果的优先级需要说明时在第一条 `if` 上方写一句总起；成功写入前一句；只有次序依赖的一对 `if` 在第一个上方说明；循环上方已有阶段说明时，循环里的 `if` 不再加；单表达式谓词不加。
 - 枚举全覆盖不写 `default`，单条 `return` 不加花括号，`std::unreachable()` 紧跟 `switch` 右花括号；值域白名单的规则见 `references/language/language-basics/05-expressions.md`，不在这里重复说明。
 - 失败是调用方正常结果时返回结果类型、`bool` 或 `std::optional`；函数无法完成自己的任务时抛异常，不拿异常做正常分支。失败方式与 `Check`/`DebugCheck` 按 `references/exceptions/01-exception-rules.md` 的三层合同。捕获时按 `const` 引用，只处理能处理的类型，其余继续抛。
-- 参数校验、调用方状态检查与正常结果返回的次序见 `references/exceptions/01-exception-rules.md` 的「检查次序」：先整局状态，再进行中的玩家，最后交给下层检查坐标与占用，下层检查不重复。改完 `throw` 再走同文件的「检查清单」：异常类型、消息标签、跨行消息先存变量、不吞异常。
+- 参数校验、调用方状态检查与正常结果返回的次序见 `references/exceptions/01-exception-rules.md` 的「检查次序」：先整局状态，再进行中的玩家，最后交给下层检查坐标与占用，下层检查不重复。改完 `throw` 再走同文件的「检查清单」：异常类型、消息标签、只有同一句消息需要在多处复用、或格式字符串本身跨两行时，才先存 `const std::string message`、不吞异常。
 - 声明 `noexcept` 前核对函数体：出现 `at()` 或其他可能抛出的调用就去掉。越界用 `at()` 抛 `std::out_of_range`，这个函数就不能标 `noexcept`。`noexcept` 不是默认标注项：没有明确收益（ABI、泛型/容器行为、接口契约）就不补；普通查询和返回结果枚举的函数，不因为当前函数体不抛就补 `noexcept`；它留给移动、交换、析构，以及已经标上的纯谓词。
 - 转换用具名转换 `static_cast` / `std::bit_cast`，不用 C 风格强制转换。
 - 所有权用 `std::unique_ptr`；禁止裸 `new` / `delete`，没有共享所有权的理由时不用 `std::shared_ptr`。
 - 只改注释时，不改可观察行为；只改实现时，不改公共声明。改签名、返回类型或限定符时，同一轮同步头文件声明、`.cpp` 定义、构造函数初始化列表与所有调用点；两者同时需要时，先改声明，再改实现。
-- 清空成员数组：元素类型只提供赋值入口时（如 `Square::SetValue`），容器的 `ClearSquare` 调用 `SetValue(kEmpty)`，`Clear` 再逐格调用 `ClearSquare`；不要把清空操作放回值对象。不要直接写 `squares_ = {}`，也不要从外部把枚举赋成空值。撤销只回退受影响的那一处，不清空整个容器再重放全部历史，见 `references/design/01-project-design.md` 的「撤销与回退」。
-- 默认构造只做「建立初值」时用成员初值（如 `squares_{}`），不在构造函数里再调一遍 `Clear()`；`Clear()` 只负责把已经写入的值清空为 `kEmpty`。
+- 清空成员数组：元素类型只提供赋值入口时（如 `Square::SetValue`），容器的 `ClearSquare` 调用 `SetValue(kEmpty)`，`Clear` 用范围 `for` 逐格调用 `SetValue(kEmpty)`，不经过 `ClearSquare` 的重复坐标检查；不要把清空操作放回值对象。不要直接写 `squares_ = {}`，也不要从外部把枚举赋成空值。撤销只回退受影响的那一处，不清空整个容器再重放全部历史，见 `references/design/01-project-design.md` 的「撤销与回退」。
+- 默认构造只做「建立初值」时让成员自己默认构造（如 `squares_`），不在构造函数里再调一遍 `Clear()`；`Clear()` 只负责把已经写入的值清空为 `kEmpty`。
 
 ## 情况
 

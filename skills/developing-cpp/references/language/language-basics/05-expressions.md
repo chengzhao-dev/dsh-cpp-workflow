@@ -13,11 +13,11 @@
 - 区间用半开区间 `[low, high)`；判空用 `empty()`，不要用 `size() == 0`。
 - 逻辑表达式按语义分组；组内只有单个比较时不加括号，`&&` 的优先级已经清楚，多加一层反而难核对；组内混合其他运算符或需要强调分组时才加括号。
 - 整行在列宽内时写一行；放不下时按组换行，各组对齐。不要把多个否定串成一行。
-- 区间判断按维分组：每一维写「下界 && 上界」，两组之间在 `&&` 后换行；组内不拆行。组内只有两个比较时不再加括号，`&&` 的优先级已经清楚；组内混合其他运算符或需要强调分组时才加括号。只有一维时写一行。
+- 区间判断按维分组：每一维写「下界 && 上界」，两维之间在 `&&` 后换行；组内不拆行。组内只有两个比较时默认不加括号；当前列宽下 clang-format 会把不同维挤到同一行或从一维中间断行时，给每一维加一对括号，固定一维一行。组内混合其他运算符或需要强调分组时才加括号。只有一维时写一行。
 
 ```cpp
-return 0 <= position.row && position.row < static_cast<int>(kRowCount) &&
-       0 <= position.column && position.column < static_cast<int>(kColumnCount);
+return (0 <= position.row && position.row < static_cast<int>(kRowCount)) &&
+       (0 <= position.column && position.column < static_cast<int>(kColumnCount));
 ```
 
 本项目的 `Square::SetValue` 直接赋值，不做值域白名单：
@@ -45,4 +45,4 @@ void Square::SetValue(SquareValue value) {
 - 关于多分支与提前返回：[LLVM Coding Standards](https://llvm.org/docs/CodingStandards.html) 要求 `return`、`break`、`continue`、`goto` 之后不写 `else`，[C++ Core Guidelines F.56](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#f-nesting) 把 `return` 之后的 `else` 列为冗余，[clang-tidy `readability-else-after-return`](https://clang.llvm.org/extra/clang-tidy/checks/readability/else-after-return.html) 直接检查 `return`、`break`、`continue`、`throw` 之后的 `else`。本工作流按这个方向写：每条拒绝各写一条独立 `if` 并提前返回，成功路径留在末尾；不同拒绝原因之间没有先后依赖，不串 `else if`。
 - 肯定/否定谓词：[Microsoft Framework Design Guidelines: Names of Type Members](https://learn.microsoft.com/en-us/dotnet/standard/design-guidelines/names-of-type-members) 要求布尔成员用肯定短语（`CanSeek`，不用 `CantSeek`），可加 `Is`、`Can`、`Has`。C++ Core Guidelines、LLVM 与 Google 都没有规定条件的极性，所以「默认肯定式」在本工作流属于项目约定，Microsoft 的条文只作跨语言旁证。
 - 3 个以上同类值用数组加下标：没有一手规范规定这一点，属于本工作流的项目约定；理由是同一段循环只写一次，新增一项不必再起一个名字。
-- 括号与换行：[C++ Core Guidelines ES.41](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-expr) 只要求优先级不同或意图不直观时加括号，同优先级的 `a && b && c` 不必再分层；[clang-format `BreakBinaryOperations`](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) 提供「每个二元运算一行」的选项，本项目不启用，按维分组、运算符留在行尾。
+- 括号与换行：[C++ Core Guidelines ES.41](https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#s-expr) 只要求优先级不同或意图不直观时加括号；同优先级的 `a && b && c` 本身不必为求值顺序分层，但按维分组需要固定 clang-format 的换行时，给每一维加括号，括号不改变求值顺序；[clang-format `BreakBinaryOperations`](https://clang.llvm.org/docs/ClangFormatStyleOptions.html) 提供「每个二元运算一行」的选项，本项目不启用，按维分组、运算符留在行尾。

@@ -26,6 +26,8 @@ ContinuationIndentWidth: 8
 AccessModifierOffset: -4
 # 构造函数初始化列表尽量排在一行。
 PackConstructorInitializers: BinPack
+# 空函数体可以写成一行（典型是简单构造函数），非空函数体保持多行。
+AllowShortFunctionsOnASingleLine: Empty
 
 # 行尾统一为 LF。
 LineEnding: LF

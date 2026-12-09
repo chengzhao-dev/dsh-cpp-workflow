@@ -7,8 +7,8 @@
 #ifdef NDEBUG
 return false;
 #else
-throw std::out_of_range{std::format("Place: position ({}, {}) out of range for {}x{} board",
-                                    position.row, position.column, kRowCount, kColumnCount)};
+throw std::out_of_range{
+        std::format("Place: position {} is out of range for a tic-tac-toe board", position)};
 #endif
 ```
 

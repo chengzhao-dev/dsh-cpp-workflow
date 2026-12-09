@@ -54,7 +54,7 @@ const SEQUENCE_FIRST = /的(?:控制|转义)序列(?:：.+)?。$/
 const DOMAIN_SIZE = /(?:\d+|[一二三四五六七八九十百]+)\s*[×xX]\s*(?:\d+|[一二三四五六七八九十百]+)|(?:\d+|[一二三四五六七八九十百]+)\s*行\s*(?:\d+|[一二三四五六七八九十百]+)\s*列|九个?方?格|边长/
 const SPECIAL_MEMBER_VAGUE = /创建对象|建立初始状态|初始化成员/
 const PREDICATE_DECL = /^(?:\[\[nodiscard\]\]\s*)?(?:static\s+)?bool\s+(?:Is|Has|Can|Completes|Would)[A-Za-z0-9_]*\s*\(|operator==/
-const PREDICATE_BANNED_PREFIX = /^(?:检查|判断|校验|验证)/
+const PREDICATE_BANNED_PREFIX = /^(?:检查|校验|验证)/
 const isPredicateFirstOk = (declaration, firstDocLine) =>
     declaration.includes('operator==')
         ? firstDocLine.startsWith('相等运算符')
@@ -885,7 +885,7 @@ export function checkText(text, options = {}) {
         }
         const firstDocLine = lines[start].trim().replace(/^\/\/\/\s*/, '')
         if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
-            add(start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/判断/校验/验证」；operator== 写「相等运算符」')
+            add(start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写「相等运算符」')
         }
         if (options.requireParam !== false) {
             const params = functionParams(declaration)
@@ -939,7 +939,7 @@ export function checkText(text, options = {}) {
             if (isType && DOMAIN_SIZE.test(block) && !hasFixedArrayMember(lines, next)) add(doc.start + 1, 'domain-size', '类型注释在写领域尺寸：只有固定尺寸容器（如棋盘）可以写尺寸；方格等值类型不写')
             const firstDocLine = doc.contents[0] ?? ''
             if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
-                add(doc.start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/判断/校验/验证」；operator== 写「相等运算符」')
+                add(doc.start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写「相等运算符」')
             }
             if (options.requireParam !== false) {
                 const params = functionParams(declaration)

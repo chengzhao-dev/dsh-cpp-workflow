@@ -54,7 +54,7 @@ test('文件头按 @file、@brief、元数据组渲染，组内连续', () => {
     const lines = renderFileHeader(
         {
             ...DEFAULT_CONFIG,
-            brief: { enabled: true, value: '定义 Square 类，该类表示井字棋棋盘上的一个方格。' },
+            brief: { enabled: true, value: '定义 Square 类，该类表示棋盘上的一个方格。' },
             version: { enabled: true, value: '2.1.0' },
             author: { enabled: true, value: 'chengzhao-dev' },
             date: { enabled: true, value: '2026-12-01' },
@@ -65,7 +65,7 @@ test('文件头按 @file、@brief、元数据组渲染，组内连续', () => {
     assert.deepEqual(lines, [
         '/// @file square.h',
         '///',
-        '/// @brief 定义 Square 类，该类表示井字棋棋盘上的一个方格。',
+        '/// @brief 定义 Square 类，该类表示棋盘上的一个方格。',
         '///',
         '/// @author chengzhao-dev',
         '/// @version 2.1.0',

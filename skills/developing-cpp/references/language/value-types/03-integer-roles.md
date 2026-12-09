@@ -41,8 +41,8 @@ return static_cast<std::size_t>(row) * static_cast<std::size_t>(column_count) +
 
 ```cpp
 // 要：上下界都在 int 域，坐标不转换
-return 0 <= position.row && position.row < static_cast<int>(kRowCount) &&
-       0 <= position.column && position.column < static_cast<int>(kColumnCount);
+return (0 <= position.row && position.row < static_cast<int>(kRowCount)) &&
+       (0 <= position.column && position.column < static_cast<int>(kColumnCount));
 
 // 不要：把坐标拓宽成无符号再比
 return 0 <= position.row && static_cast<std::size_t>(position.row) < kRowCount;

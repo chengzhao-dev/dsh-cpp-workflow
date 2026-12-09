@@ -12,7 +12,7 @@
 
 - 在类型所在的头文件里特化 `std::formatter<T>`，与类型声明放在一起；输出属于类型合同，不散落在调用点的 `operator<<` 或手工拼接里。
 - 特化必须在首次使用前可见。`std::formatter<T>` 默认是 disabled；没有特化时 `std::format("{}", value)` 不能编译，不是运行时回退。
-- `parse` 只接受默认格式：从 `ctx.begin()` 读到 `}` 或格式字符串结束；其他说明符抛 `std::format_error`，消息写清只支持默认格式。需要字段对齐、宽度等语法时再实现，不预埋。
+- `parse` 只接受默认格式：从 `ctx.begin()` 读到 `}` 或格式字符串结束；其他格式说明抛 `std::format_error`，消息写清只支持默认格式。需要字段对齐、宽度等语法时再实现，不预埋。
 - `format` 用 `std::format_to(ctx.out(), ...)` 输出；内部复用已有类型的 formatter，不重复拼接坐标或枚举文本。`Move` 只组合 `Player` 与 `Position`，不重新拼 `(row, col)`。
 - 枚举的非法值要有稳定回退，例如 `Player(9)`；不要输出空串，也不要让调用方从越界里猜原因。这一条只约束格式化；写入函数是否拒绝非法值由函数契约决定，`enum class` 参数已由类型系统限定，见 `references/language/language-basics/05-expressions.md`。
 - 输出形态短且稳定，例如 `X(1, 2)`；多个值按输出顺序用逗号加一个空格分隔，二维写 `(1, 2)`、三维写 `(1, 2, 3)`，不写 `(1,2)`；异常消息与测试都用 `std::format("{}", value)` 直接断言。
@@ -23,10 +23,10 @@
 | --- | --- |
 | 特化 | `template <> struct std::formatter<T>`；满足 BasicFormatter：可默认构造、拷贝、赋值、析构、交换；在首次使用前可见 |
 | `parse` | 参数 `std::format_parse_context&`；从 `ctx.begin()` 解析到 `}` 或末尾；只接受默认格式时检查首字符，其他抛 `std::format_error`；返回指向 `}` 的迭代器 |
-| `format` | `template <typename FormatContext> auto format(const T&, FormatContext&) const`；写入 `ctx.out()`，返回输出末尾迭代器 |
+| `format` | `template <typename FormatContext> auto format(const T&, FormatContext&) const`；写入 `ctx.out()`，返回指向输出范围末尾之后的迭代器 |
 | 失败路径 | 非法枚举值给稳定回退；`parse` 的错误用 `std::format_error` |
 
-- 空格式说明符有两种合法形态：`ctx.begin() == ctx.end()`，或 `*ctx.begin() == '}'`；两者都表示没有额外说明符。
+- 空格式说明有两种合法形态：`ctx.begin() == ctx.end()`，或 `*ctx.begin() == '}'`；两者都表示格式说明为空。
 - `format` 的 `const` 与模板参数都是契约的一部分：`std::format` 与 `std::format_to` 传入不同的 `FormatContext`；写死 `std::format_context` 只能配合返回 `std::string` 的 `std::format`。
 - 输出只依赖值、`ctx.locale()`、`ctx.arg(n)` 和上次 `parse` 保存的说明符；不要在 `format` 里读全局状态或修改 formatter。
 - 标准不要求继承任何 formatter。只有输出本质是字符串、并且确实要支持 `{:>10}`、`{:.3}` 这类字符串语法时，才继承或组合 `std::formatter<std::string_view>`；枚举、坐标与记录不继承，自己拼文本。

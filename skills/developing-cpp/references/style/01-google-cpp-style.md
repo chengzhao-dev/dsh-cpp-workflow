@@ -1,7 +1,7 @@
 <!-- 读取时机：查格式与写法时；读完能回答：Google C++ 风格：本技能采用的版本；预算：一次只开这一份（83 行），不自动串联。 -->
 # Google C++ 风格：本技能采用的版本
 
-以 [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) 为基线。除「异常政策」「新工程默认 C++23」「枚举底层类型 `std::uint8_t`」「注释格式」「头文件去重方式」和「排版（4 空格、120 列、`IncludeBlocks: Preserve`）」六处明确偏离外，排版、命名、头文件、包含顺序和类型都按 Google 原文执行；普通对象默认花括号属于 Google 允许的本地选择，不单列为偏离；本地习惯不能悄悄覆盖它。
+以 [Google C++ Style Guide](https://google.github.io/styleguide/cppguide.html) 为基线。除「异常政策」「新工程默认 C++23」「枚举底层类型 `std::uint8_t`」「注释格式」「头文件去重方式」和「排版（4 空格、120 列、`IncludeBlocks: Preserve`、空函数体单行）」六处明确偏离外，排版、命名、头文件、包含顺序和类型都按 Google 原文执行；普通对象默认花括号属于 Google 允许的本地选择，不单列为偏离；本地习惯不能悄悄覆盖它。
 
 ## 语言版本
 
@@ -15,7 +15,7 @@
 
 - 每个头文件用一行 `#pragma once` 去重，写在文件头之后、第一组 `#include` 之前；不写 `#ifndef` / `#define` 宏守卫。Google 要求路径式守卫，本工作流明确偏离，原因是宏名要把项目名、目录名和文件名拼在一起，组件改名或头文件跨工程复用时宏名会失效，而 `#pragma once` 按文件身份判断；GCC、Clang、MSVC 都支持。模板见 `references/layout/02-file-template.md`。
 - 头文件必须自包含：自己用到的类型、宏、标准库头都直接包含，不依赖调用方的包含顺序；自检方式见 `references/layout/02-file-template.md`。「头文件里不放什么」同见该文件的禁项，不在这里另列一份。
-- `.cpp` 第一个包含自己的配对头，然后按下面的顺序包含。
+- `.cpp` 第一个包含自己的配对头，然后直接包含本文件用到的标准库头与本项目头，不依赖配对头或其他头的传递包含；配对头已经包含而本文件没有直接使用的头不重复包含。按下面的顺序包含。
 - 包含顺序：配对头 → C 系统头 → C++ 标准库头 → 其他库头 → 本项目头。每组之间空一行，组内按字母序。clang-format 的 Google 预设自带 `IncludeCategories`（`^<.*\.h>` 第一组、其余尖括号头第二组、引号头最后）并开了 `IncludeBlocks: Regroup`，配置里不写 `SortIncludes: false` 时这份分组与排序会自动落实。模板资产把 `IncludeBlocks` 设为 `Preserve`，保留手写空行分组，组内仍按上述类别排序。clang-format 按 `IncludeIsMainRegex` 从文件名推断配对头（`board_test.cpp` 配 `board.h`）；文件名不遵循 `<name>` 或 `<name>_test` 时要自己把配对头放在第一条。`#include` 之间夹独立注释或 `#if` 会切断分组，这类位置要自己保持次序。需要把第三方库单独成组（例如 `<gtest/gtest.h>` 与标准库之间空一行）时，才在工程 `.clang-format` 里追加优先于 `^<.*` 的类别，并说明理由；预设已覆盖的分组不要重复手写。`clang-tidy` 的 `llvm-include-order` 按 LLVM 分组，与这条不同，不要拿来替代 clang-format。
 - 本项目头用引号写裸文件名，例如 `#include "logging.h"`。构建时把该组件的 `include/` 加入 include 搜索路径（`target_include_directories(<target> PUBLIC .../include)`），不要写 `"base/logging.h"` 这种从源码根起的长路径。
 - 公共头文件直接放在组件的 `include/` 下；不要为了「整齐」再加一层命名空间目录。

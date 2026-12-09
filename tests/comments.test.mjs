@@ -182,7 +182,7 @@ test('简单类可以只写类注释', () => {
     const text = file(
         '/// @brief 方格类。',
         '///',
-        '/// 井字棋棋盘上的一个方格。',
+        '/// 棋盘上的一个方格。',
         '///',
         '/// 默认初始化为空方格。',
         'class Square {',
@@ -204,7 +204,7 @@ test('类型职责可以不写「表示」', () => {
     const noun = file(
         '/// @brief 方格类。',
         '///',
-        '/// 井字棋棋盘上的一个方格。',
+        '/// 棋盘上的一个方格。',
         'class Square {};',
     )
     assert.deepEqual(rules(noun), [])
@@ -212,7 +212,7 @@ test('类型职责可以不写「表示」', () => {
     const judgment = file(
         '/// @brief 方格类。',
         '///',
-        '/// `Square` 是井字棋棋盘上的一个方格。',
+        '/// `Square` 是棋盘上的一个方格。',
         'class Square {};',
     )
     assert.deepEqual(rules(judgment), [])
@@ -222,23 +222,23 @@ test('简单类可以保留成员注释', () => {
     const text = file(
         '/// @brief 方格类。',
         '///',
-        '/// 井字棋棋盘上的一个方格。',
+        '/// 棋盘上的一个方格。',
         'class Square {',
         'public:',
         '    /// 默认构造函数：初始化为空方格。',
         '    Square() = default;',
         '',
-        '    /// 获取方格的值。',
+        '    /// 获取方格值。',
         '    ///',
         '    /// @return 当前存储的方格值。',
         '    [[nodiscard]] SquareValue GetValue() const;',
         '',
-        '    /// 设置方格值，覆盖原值。',
+        '    /// 设置方格值。',
         '    ///',
         '    /// @param value 待设置的方格值。',
         '    void SetValue(SquareValue value);',
         '',
-        '    /// 查询方格是否为空。',
+        '    /// 判断方格是否为空。',
         '    ///',
         '    /// @return 方格为空时返回 true，否则返回 false。',
         '    [[nodiscard]] bool IsEmpty() const;',
@@ -251,11 +251,9 @@ test('简单类可以保留成员注释', () => {
     assert.deepEqual(rules(text), [])
 })
 
-test('纯数据结构用三行式写组成与默认值，字段可省略', () => {
+test('纯数据结构可只写默认值段，字段可省略', () => {
     const text = file(
         '/// @brief 行列坐标。',
-        '///',
-        '/// 表示棋盘上的一个位置，由行号和列号组成。',
         '///',
         '/// 行号和列号的默认值均为 0。',
         'struct Position {',
@@ -271,12 +269,26 @@ test('纯数据结构用三行式写组成与默认值，字段可省略', () =>
 
 test('结构体类型注释用两段式写类型与语义', () => {
     const text = file(
-        '/// @brief 行列坐标结构体。',
+        '/// @brief 方格类。',
         '///',
-        '/// 表示井字棋棋盘上的一个位置，由行号和列号组成。',
+        '/// 棋盘上的一个方格。',
+        'class Square {',
+        'public:',
+        '    /// 方格值。',
+        '    int value_{0};',
+        '};',
+    )
+    assert.deepEqual(rules(text), [])
+})
+
+test('纯数据结构保留成员默认值注释', () => {
+    const text = file(
+        '/// @brief 行列坐标结构体。',
         'struct Position {',
+        '    /// 行号：默认值为 0。',
         '    int row{0};',
         '',
+        '    /// 列号：默认值为 0。',
         '    int column{0};',
         '};',
     )
@@ -399,6 +411,12 @@ test('谓词首句写主体是否状态', () => {
     assert.deepEqual(rules(ok), [])
     const queryOk = file('/// 查询坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
     assert.deepEqual(rules(queryOk), [])
+    const judgeOk = file('/// 判断坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
+    assert.deepEqual(rules(judgeOk), [])
+    const judgeMissing = file('/// 判断坐标在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
+    assert.deepEqual(rules(judgeMissing), ['predicate-first'])
+    const negative = file('/// 不判断坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
+    assert.deepEqual(rules(negative), ['negative-scope'])
     const opOk = file('/// 相等运算符。', '///', '/// @param other 另一个坐标。', 'bool operator==(const CellPosition& other) const;')
     assert.deepEqual(rules(opOk), [])
 })
@@ -483,6 +501,13 @@ test('构造与析构首句必须用规定标签', () => {
     assert.deepEqual(rules(dtor), [])
     const regular = file('/// 构造函数：按指定名称初始化。', '///', '/// @param name 棋盘名称。', 'explicit Board(const std::string& name);')
     assert.deepEqual(rules(regular), [])
+    const defaulted = file(
+        '/// 构造函数：初始化为传入的方格值。',
+        '///',
+        '/// @param value 方格值。',
+        'explicit Square(SquareValue value = SquareValue::kEmpty);',
+    )
+    assert.deepEqual(rules(defaulted), [])
 })
 
 test('@retval 成功项在最前且只出现一次', () => {
@@ -551,6 +576,31 @@ test('函数摘要不直接写参数名', () => {
         '/// @param position 目标坐标。',
         '/// @param value 要写入的值。',
         'void Place(int position, int value);',
+    )
+    assert.deepEqual(rules(good), [])
+})
+
+test('格式化器摘要不直接写 context', () => {
+    const bad = file(
+        '/// 格式化行列坐标，并通过 context 写入输出缓冲区。',
+        '///',
+        '/// @param position 待格式化的行列坐标。',
+        '/// @param context 格式化上下文：`out()` 返回指向输出缓冲区的迭代器。',
+        '///',
+        '/// @return 指向输出范围末尾之后的迭代器。',
+        'template <typename FormatContext>',
+        'auto format(const Position& position, FormatContext& context) const;',
+    )
+    assert.deepEqual(rules(bad), ['param-in-summary'])
+    const good = file(
+        '/// 格式化行列坐标，并写入输出缓冲区。',
+        '///',
+        '/// @param position 待格式化的行列坐标。',
+        '/// @param context 格式化上下文：`out()` 返回指向输出缓冲区的迭代器。',
+        '///',
+        '/// @return 指向输出范围末尾之后的迭代器。',
+        'template <typename FormatContext>',
+        'auto format(const Position& position, FormatContext& context) const;',
     )
     assert.deepEqual(rules(good), [])
 })
@@ -690,16 +740,14 @@ test('不具名比较参数不要求 @param', () => {
     const unnamed = file(
         '/// 相等运算符。',
         '///',
-        '/// 当两个坐标的行与列都相同时返回 true。',
-        '///',
-        '/// @return 成立时返回 true；不成立时返回 false。',
+        '/// @return 当两个坐标的行与列都相同时返回 true，否则返回 false。',
         'friend bool operator==(const CellPosition&, const CellPosition&) = default;',
     )
     assert.deepEqual(rules(unnamed), [])
     const named = file(
         '/// 相等运算符。',
         '///',
-        '/// 当两个坐标的行与列都相同时返回 true。',
+        '/// @return 当两个坐标的行与列都相同时返回 true，否则返回 false。',
         'bool operator==(const CellPosition& other) const;',
     )
     assert.deepEqual(rules(named), ['param-missing'])

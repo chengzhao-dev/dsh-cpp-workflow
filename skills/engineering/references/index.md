@@ -25,10 +25,10 @@
 | 文件 | 读完能回答 | 预算 |
 | --- | --- | --- |
 | `formatting/01-encoding.md` | 编码与行尾 | 一次只开这一份（54 行），不自动串联。 |
-| `formatting/02-clang-format.md` | clang-format | 一次只开这一份（23 行），不自动串联。 |
+| `formatting/02-clang-format.md` | clang-format | 一次只开这一份（24 行），不自动串联。 |
 | `formatting/03-clang-tidy.md` | clang-tidy 与静态检查门禁 | 一次只开这一份（58 行），不自动串联。 |
 | `formatting/04-clangd.md` | clangd 与编辑器 | 一次只开这一份（84 行），不自动串联。 |
 | `formatting/05-config-comments.md` | 配置文件注释的句式与抬头 | 一次只开这一份（87 行），不自动串联。 |
-| `formatting/examples/01-clang-format.md` | 正反例：clang-format | 一次只开这一份（47 行），不自动串联。 |
+| `formatting/examples/01-clang-format.md` | 正反例：clang-format | 一次只开这一份（48 行），不自动串联。 |
 | `formatting/examples/02-clang-tidy.md` | 正反例：clang-tidy | 一次只开这一份（43 行），不自动串联。 |
 | `formatting/examples/03-clangd.md` | 正反例：clangd | 一次只开这一份（109 行），不自动串联。 |

@@ -52,7 +52,7 @@ public:
 };
 ```
 
-`SetValue` 只改方格的值；`Board::SetSquareValue` 检查坐标后原样写入，落子成没成由 `Game::Place` 回答。`Board` 上读一格写 `GetSquareValue`，判空写 `IsSquareEmpty`，调用方不需要认识 `Square`。`ClearSquare` 清一格，`Clear` 清整盘；单格不再有 `Clear`。
+`SetValue` 只改方格值；`Board::SetSquareValue` 检查坐标后原样写入，落子成没成由 `Game::Place` 回答。`Board` 上读一格写 `GetSquareValue`，判空写 `IsSquareEmpty`，调用方不需要认识 `Square`。`ClearSquare` 清一格，`Clear` 清整盘；单格不再有 `Clear`。
 
 改名按这个顺序做，每一步都能编译：
 

@@ -10,15 +10,15 @@
 [[nodiscard]] bool IsEmpty() const;
 ```
 
-「检查」只表示会产生诊断，布尔查询应写「查询」；第二句把实现抄进声明，读者仍然只关心返回值。
+「检查」只表示会产生诊断，布尔查询应写「判断」或「查询」；第二句把实现抄进声明，读者仍然只关心返回值。
 
 **好**（与 `square.h` 一致）：
 
 ```cpp
-/// 查询方格是否为空。
+/// 判断方格是否为空。
 ///
 /// @return 方格为空时返回 true，否则返回 false。
 [[nodiscard]] bool IsEmpty() const;
 ```
 
-第一句写「查询主体是否状态」，`@return` 写成立与不成立的条件；状态由 `SquareValue` 的取值域表达，不另写「空、X、O」的清单。实现只有一句 `return value_ == SquareValue::kEmpty;`，声明处已写清契约，实现处不再写注释。
+第一句写「判断主体是否状态」，也可写「查询主体是否状态」，`@return` 写成立与不成立的条件；状态由 `SquareValue` 的取值域表达，不另写「空、X、O」的清单。实现只有一句 `return value_ == SquareValue::kEmpty;`，声明处已写清契约，实现处不再写注释。

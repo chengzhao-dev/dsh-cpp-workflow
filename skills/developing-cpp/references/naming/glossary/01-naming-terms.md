@@ -10,7 +10,7 @@
 | 词 | 结论 | 条目 |
 | --- | --- | --- |
 | `position` | 坐标值的参数、局部变量与公开数据成员都用 `position`；不用缩写 `pos` | [02-position.md](02-position.md) |
-| `square` / `SquareValue` | 方格；方格的值；不用 `Mark`、`Cell`、`Token` | [04-square.md](04-square.md) |
+| `square` / `SquareValue` | 方格；方格值；不用 `Mark`、`Cell`、`Token` | [04-square.md](04-square.md) |
 | `selection` | 从多个候选里选一个用 `Choose`，找不到合法候选返回 `optional`；查找已有元素用 `Find`；可能失败的动作与校验用 `Try` | [03-selection.md](03-selection.md) |
 | `score` | 终局评分若单独暴露，用 `ScoreFinishedGame`；搜索分是 `int`，不把分数塞进 `GameResult` | [05-scoring.md](05-scoring.md) |
 | `difficulty` | 电脑难度用 `Difficulty`，档位由项目定，示例 `kNormal`/`kHard`；与 `GameMode` 分层 | [06-difficulty.md](06-difficulty.md) |

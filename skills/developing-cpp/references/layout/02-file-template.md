@@ -1,4 +1,4 @@
-<!-- 读取时机：写头文件或实现文件时；读完能回答：文件模板；预算：一次只开这一份（122 行），不自动串联。 -->
+<!-- 读取时机：写头文件或实现文件时；读完能回答：文件模板；预算：一次只开这一份（123 行），不自动串联。 -->
 # 文件模板
 
 本文件是头文件与实现文件槽位的唯一权威。`references/style/01-google-cpp-style.md` 的头文件节保留文件级规则（头文件去重、自包含、包含顺序），槽位细节以本文件为准；`references/layout/01-source-layout.md` 只定文件放在哪；`steps/03-declaration.md` 指向这里。类内声明顺序仍只写在 `references/layout/03-declaration-order.md`，本文件不复制。
@@ -37,7 +37,7 @@
 ```cpp
 /// @file thing_table.h
 ///
-/// @brief 状态 `ThingState`、表项 `Thing` 与表 `ThingTable` 类型定义。
+/// @brief 表相关类型定义。
 
 #pragma once
 
@@ -68,7 +68,7 @@ private:
 ```
 
 - 文件头格式与作者口径见 `references/comments/02-style.md`；默认不写版权与变更日志；文件头之后紧跟 `#pragma once`，再进入包含。
-- 头文件自包含：自己用到的类型、宏和标准库头都直接包含，不依赖调用方先包含什么。
+- 头文件自包含：自己用到的类型、宏和标准库头都直接包含，不依赖调用方先包含什么；模板示例里的 `"dependency.h"`、`<algorithm>`、`"other.h"` 只占分组位置，实际文件只保留本文件直接使用的头。
 - 不把 `using namespace`、非 inline 普通全局变量、匿名命名空间或 `static` 定义放进头文件。
 - 模板、`constexpr` 和类内短动作函数可以留在头文件；只读访问器与查询（`Get*`、`Is*` 等）即使只有一行，头文件只留声明，定义放 `.cpp`；其他普通函数体放实现文件。
 - 只读访问器与查询统一放 `.cpp`，不要一部分内联、一部分外移；构造函数即使很短，只要带成员初始化列表或函数体，头文件只留声明，定义放 `.cpp`；`= default`、`= delete`、空体且无初始化列表的转发构造，以及 `constexpr` 需要的定义可留在类内。
@@ -85,7 +85,8 @@ private:
 
 ```cpp
 /// @file thing_table.cpp
-/// @brief 实现 `ThingTable` 类的成员函数。
+///
+/// @brief 表类的成员函数实现。
 
 #include "thing.h"
 
@@ -113,7 +114,7 @@ void ThingTable::Add(const Thing& thing) { things_.push_back(thing); }
 - 每个头文件在文件头之后、包含之前恰好一行 `#pragma once`。
 - 头文件没有 `#ifndef` / `#define` / `#endif` 包含守卫，也没有与 `#pragma once` 并存。
 - 头文件能单独编译：只包含它的一个空 `.cpp` 必须通过。
-- 实现文件没有 `#pragma once`，配对头在第一组。
+- 实现文件没有 `#pragma once`，配对头在第一组；直接使用的标准库头与本项目头都在对应组里直接包含，不靠配对头传递。
 - 工程内不再新增路径式守卫宏。
 
 ## 依据

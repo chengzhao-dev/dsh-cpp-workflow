@@ -23,7 +23,7 @@
 - 经典算法接收迭代器区间 `[first, last)`，调用时写 `values.begin(), values.end()`；`std::ranges` 算法接收范围，省掉配对，也避免两端写错。
 - 算法不是“更现代”的同义词：范围 `for` 已经能直接读懂时，不为了用算法把谓词拆成 lambda；ES.71 要求的是范围 `for` 优先于传统 `for`，不是算法优先于循环。
 - 谓词只做判断，不改元素；需要修改时用 `transform`。
-- 嵌套数组整体赋同一个值时用 `std::ranges::fill` 与 `std::views::join`；逐格做不同处理时仍用 `row` / `col` 循环。
+- 整组赋同一个值时，先看元素类型有没有专用修改入口：有（如 `Square::SetValue`）就用范围 `for` 逐格调用，避免用 `fill` 的赋值绕过入口；元素只是普通值类型时才用 `std::ranges::fill`，嵌套数组再配合 `std::views::join`。逐格做不同处理时仍用 `row` / `col` 循环。
 - lambda 的捕获列表写法以 `../language-basics/06-functions.md`「lambda 捕获」为唯一出处；本文件不重复处方。
 - 不在比较函数里写有副作用的逻辑；排序要求严格弱序，违反会导致未定义行为。
 

@@ -72,8 +72,8 @@ PlaceResult Game::Place(Move move) {
 ```cpp
 void Board::CheckInRange(const Position& position) {
     if (!IsInRange(position)) {
-        throw std::out_of_range{std::format("Board::CheckInRange: position ({}, {}) out of range for {}x{} board",
-                                            position.row, position.column, kRowCount, kColumnCount)};
+        throw std::out_of_range{
+                std::format("Board::CheckInRange: position {} is out of range for a tic-tac-toe board", position)};
     }
 }
 ```
@@ -144,9 +144,9 @@ int main() {
 
 ## 消息
 
-`what()` 是给程序员看的诊断文本，句式是「标签: 完整句」。标签写明来源，句子主语是失败的值或对象，谓语说明哪里不对，实际值直接插进句子，限度用 `for` 接在句末。标签是标识符，成员写 `Type::Function`，自由函数只写函数名，冒号后一个空格。每个抛出的站点都写标签，包括只在内部使用的检查函数：标签是捕获处唯一的来源信息，少了它只能从异常类型猜是哪一步失败。标签后面接完整句，例如 `Board::CheckInRange: position (3, 1) out of range for 3x3 board`：先写哪个值失败，再写失败条件，最后写限度；语言由项目约定，下面的示例用英文。句子要完整：主语和谓语都在，不写 `board position is out of range` 这种重复标签类型的主语，也不把位置以外的值塞进括号，不写 Error / Failed 或空泛的「失败」。实际值用 `{}` 直接放进句子，不再写 `(name=value)`；没有实际值就不写值，没有限度就不写 `for`。需要原因时用 `because`，不要用分号堆叠。封闭枚举只列出允许的具名值，不为了显示而转换底层值；确需定位非法转换时，才把 `static_cast` 后的值写进消息。
+`what()` 是给程序员看的诊断文本，句式是「标签: 完整句」。标签写明来源，句子主语是失败的值或对象，谓语说明哪里不对，实际值直接插进句子，限度用 `for` 接在句末。标签是标识符，成员写 `Type::Function`，自由函数只写函数名，冒号后一个空格。每个抛出的站点都写标签，包括只在内部使用的检查函数：标签是捕获处唯一的来源信息，少了它只能从异常类型猜是哪一步失败。标签后面接完整句，例如 `Board::CheckInRange: position (3, 1) is out of range for a tic-tac-toe board`：先写哪个值失败，再写失败条件，最后写限度；语言由项目约定，下面的示例用英文。句子要完整：主语和谓语都在，系动词不能省略，可数名词单数前要写冠词，不写 `board position is out of range` 这种重复标签类型的主语，也不把位置以外的值塞进括号，不写 Error / Failed 或空泛的「失败」。实际值用 `{}` 直接放进句子，不再写 `(name=value)`；没有实际值就不写值，没有限度就不写 `for`。需要原因时用 `because`，不要用分号堆叠。封闭枚举只列出允许的具名值，不为了显示而转换底层值；确需定位非法转换时，才把 `static_cast` 后的值写进消息。
 
-英文消息只用 `:`、`()`、`,`、`=` 这四个 ASCII 符号和 `{}` 格式占位符：冒号紧贴标签、后接一个空格；括号只放次要值或补充说明；逗号前不空、后一个空格；等号两侧不空。一条消息里只有一个冒号，就是标签后的那个；不用句号、问号、感叹号、破折号或 `×`；句子小写开头，句末不加句号；尺寸写 `3x3`，`out of range` 不加连字符。中文消息按中文标点，但句式与「值在前、限度在后」的顺序不变。
+英文消息只用 `:`、`()`、`,`、`=`、`-` 这五个 ASCII 符号和 `{}` 格式占位符：冒号紧贴标签、后接一个空格；括号只放次要值或补充说明；逗号前不空、后一个空格；等号两侧不空；`-` 只用在游戏名这类单词内部（如 `tic-tac-toe`），不作破折号。一条消息里只有一个冒号，就是标签后的那个；不用句号、问号、感叹号、破折号或 `×`；句子小写开头，句末不加句号；尺寸写 `3x3`，`out of range` 不加连字符。中文消息按中文标点，但句式与「值在前、限度在后」的顺序不变。
 
 值对象已有 `std::formatter` 时，格式字符串优先写 `{}`；需要分别控制字段时才拆开，同一条消息只选一种写法。例如 `position {}` 与 `position ({}, {})` 都输出 `position (-1, 0)`；没有格式化器的类型只能按字段拆开。
 
@@ -154,25 +154,25 @@ int main() {
 
 `what()` 不是分支接口；调用方要数字就放进类型成员，不解析字符串。入口可以在消息前加面向用户的前缀，库代码不打印日志。
 
-写进 `throw` 时，消息直接内联；值域白名单的 `default` 是例外：先 `auto message = std::format(...)`，再 `throw ...{message}`，见 `references/language/language-basics/05-expressions.md`。格式字符串与实参放不下时，实参按 `std::format` 的开括号对齐续行，整条语句仍是一个表达式，异常类型与格式字符串首行同现：
+写进 `throw` 时，消息直接内联；值域白名单的 `default` 是例外：先 `auto message = std::format(...)`，再 `throw ...{message}`，见 `references/language/language-basics/05-expressions.md`。整条 `throw` 超过列宽时，格式字符串只写一个字符串字面量：clang-format 会在 `{` 后断行，`std::format` 的调用与实参留在同一续行。不要把格式字符串拆成相邻字面量来手动对齐，否则 clang-format 会把实参再拆到单独一行：
 
 ```cpp
-throw std::out_of_range{std::format("Board::CheckInRange: position ({}, {}) out of range for {}x{} board",
-                                    position.row, position.column, kRowCount, kColumnCount)};
+throw std::out_of_range{
+        std::format("Board::CheckInRange: position {} is out of range for a tic-tac-toe board", position)};
 throw ParseError{"ParseConfig: line has no key"};
 ```
 
-同一句消息要在多处复用、或格式字符串本身跨两行时，先把消息存进 `const std::string message`，再写一行 `throw`：`throw` 行只表达抛什么，格式字符串与参数留在上一句。值域白名单的 `default` 是例外：用 `auto message`，不是 `const std::string`。消息没有插值时只写字符串字面量，不调 `std::format`：`throw std::logic_error{"ReadConfig: the first line is empty"};`。
+只有同一句消息需要在多处复用、或格式字符串本身跨两行时，才把消息存进 `const std::string message`，再写一行 `throw`：`throw` 行只表达抛什么，格式字符串与参数留在上一句。值域白名单的 `default` 是例外：用 `auto message`，不是 `const std::string`。消息没有插值时只写字符串字面量，不调 `std::format`：`throw std::logic_error{"ReadConfig: the first line is empty"};`。
 
-常用库把消息的构造放进异常类型或辅助函数：spdlog 的 `spdlog_ex` 在构造函数里写 `msg_`，CLI11 的 `Error` 族在静态工厂里拼好句子，POCO 的 `Exception` 在构造函数里存消息；调用处因此只有一行 `throw ...(...)`。本工作流在消息复用或格式字符串跨行时才引入 `const std::string message`（需要 `#include <string>`），变量名固定，不写 `std::move`；值域白名单的 `default` 例外用 `auto message`，不写 `const std::string`。异常类型构造时复制消息。
+常用库把消息的构造放进异常类型或辅助函数：spdlog 的 `spdlog_ex` 在构造函数里写 `msg_`，CLI11 的 `Error` 族在静态工厂里拼好句子，POCO 的 `Exception` 在构造函数里存消息；调用处因此只有一行 `throw ...(...)`。本工作流只有同一句消息需要在多处复用、或格式字符串本身跨两行时，才引入 `const std::string message`（需要 `#include <string>`），变量名固定，不写 `std::move`；值域白名单的 `default` 例外用 `auto message`，不写 `const std::string`。异常类型构造时复制消息。
 
 Rust 把失败分成两类：`Result` 表示可预期的失败，用 `?` 传播；`panic!` 只表示程序里的 bug（invariant 已被破坏），消息同样在调用点构造；跨行时先在调用点拼好再抛出。C++ 的异常同时承担这两种职责，本工作流因此把「调用方无法继续」写成异常，把「可恢复的拒绝」写成返回值。
 
 这两条是本工作流的选择，不是普遍更优：Google C++ Style Guide 整体禁用异常，只保留「用户输入不应引发异常」这一条共识；Core Guidelines E.27 的说法是「不能抛异常时改用错误码系统」。C++23 项目也可以把可预期的失败写成 `std::expected<T, E>`，或用带字段的 struct 一次返回多个值；本工作流的公共接口不用 out 参数表达结果；唯一例外是热循环里复用容器容量的底层缓冲函数，且只在函数名与注释都写明追加目标时使用。
 
 ```cpp
-const std::string message =
-        std::format("ReadConfig: {} has no header because the first line is empty", path);
+const std::string message = std::format("ReadConfig: {} has no header "
+                                        "because the first line is empty", path);
 throw ParseError{message};
 
 throw std::logic_error{"ReadConfig: the first line is empty"};
@@ -197,7 +197,7 @@ Config ReadConfig(const std::filesystem::path& path);
 - [ ] 错误策略在接口设计时已确定，同一层没有混用错误码和异常。
 - [ ] 构造函数失败时抛异常，没有留下半初始化对象。
 - [ ] 异常类型有语义，没有抛内建类型、字符串或裸指针。
-- [ ] 一行写得下的 `throw` 直接接收 `std::format(...)` 或字面量；消息要在多处复用或格式字符串跨两行时才先建 `const std::string message`，再 `throw` 变量；值域白名单的 `default` 例外，先 `auto message = std::format(...)`，再 `throw` 变量。
+- [ ] 一行写得下的 `throw` 直接接收 `std::format(...)` 或字面量；只有同一句消息需要在多处复用、或格式字符串本身跨两行时，才先建 `const std::string message`，再 `throw` 变量；值域白名单的 `default` 例外，先 `auto message = std::format(...)`，再 `throw` 变量。
 - [ ] 按值抛出、按 `const` 引用捕获；重抛用 `throw;`。
 - [ ] 析构、`swap`、异常类型的拷贝/移动不抛。
 - [ ] 没有用异常做正常分支，也没有在每个函数里捕获所有异常。
