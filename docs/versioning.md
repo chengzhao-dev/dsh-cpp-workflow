@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-工作区 `dsh-cpp-workflow` 为 **0.7.14**；npm 与 GitHub 上的最新发布以 registry 与 Releases 为准，本页不固定发布号（固定号在下次发布后就会过期）。`dsh-quarto-book` 单独发布，版本以其 `package.json` 为准。两个插件各自发布，不再共用版本号。误发的 `0.0.1` 已从 npm 撤回，并删除 GitHub 标签与 Release；该号作废，不再复用。
+工作区 `dsh-cpp-workflow` 为 **0.7.15**；npm 与 GitHub 上的最新发布以 registry 与 Releases 为准，本页不固定发布号（固定号在下次发布后就会过期）。`dsh-quarto-book` 单独发布，版本以其 `package.json` 为准。两个插件各自发布，不再共用版本号。误发的 `0.0.1` 已从 npm 撤回，并删除 GitHub 标签与 Release；该号作废，不再复用。
 
 ## 修订号
 
@@ -33,8 +33,8 @@
 5. 读回两边的 commit，必须相同：
 
    ```bash
-   npm view @chengzhao-dev/dsh-cpp-workflow@0.7.14 version gitHead
-   git rev-parse v0.7.14^{commit}
+   npm view @chengzhao-dev/dsh-cpp-workflow@0.7.15 version gitHead
+   git rev-parse v0.7.15^{commit}
    ```
 
    `npm view ... dist.attestations` 应能看到 provenance 记录。

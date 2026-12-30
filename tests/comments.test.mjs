@@ -1,6 +1,6 @@
 // 注释检查器锁定 references/comments/01-comment-rules.md 的硬规则：文件头、标签、标签间空行、注释与声明的贴合、
 // 列表缩进、成员清单、设计论证、跨类分工、类型系统复述、否定式边界、领域尺寸、谓词首句、
-// 控制序列常量首句、@param/@return 完整性、@retval 顺序、特殊成员首句、函数体内 ///、摘要裸参数名
+// 控制序列常量首句、@param/@return 完整性、@retval 顺序、特殊成员措辞、函数体内 ///、摘要裸参数名
 // 与枚举行尾注释。规则改动时必须同步这里的用例。
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
@@ -225,7 +225,7 @@ test('简单类可以保留成员注释', () => {
         '/// 棋盘上的一个方格。',
         'class Square {',
         'public:',
-        '    /// 默认构造函数：初始化为空方格。',
+        '    /// 初始化为空方格。',
         '    Square() = default;',
         '',
         '    /// 获取方格值。',
@@ -405,8 +405,12 @@ test('固定尺寸容器可以写领域尺寸，值类型不写', () => {
 test('谓词首句写主体是否状态', () => {
     const bad = file('/// 检查坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
     assert.deepEqual(rules(bad), ['predicate-first'])
-    const opBad = file('/// 比较两个坐标。', '///', '/// @param other 另一个坐标。', 'bool operator==(const CellPosition& other) const;')
+    const opBad = file('/// 比较两个坐标。', '///', '/// @param other 待判断的坐标。', 'bool operator==(const CellPosition& other) const;')
     assert.deepEqual(rules(opBad), ['predicate-first'])
+    const opLabeled = file('/// 相等运算符。', '///', '/// @param other 待判断的坐标。', 'bool operator==(const CellPosition& other) const;')
+    assert.deepEqual(rules(opLabeled), ['predicate-first'])
+    const opColon = file('/// 相等运算符：判断两个坐标是否相等。', '///', '/// @param other 待判断的坐标。', 'bool operator==(const CellPosition& other) const;')
+    assert.deepEqual(rules(opColon), ['predicate-first'])
     const ok = file('/// 坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
     assert.deepEqual(rules(ok), [])
     const queryOk = file('/// 查询坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
@@ -417,7 +421,7 @@ test('谓词首句写主体是否状态', () => {
     assert.deepEqual(rules(judgeMissing), ['predicate-first'])
     const negative = file('/// 不判断坐标是否在棋盘内。', '///', '/// @param position 目标坐标。', '///', '/// @return 坐标在棋盘内时返回 true；坐标在棋盘外时返回 false。', 'bool IsInRange(CellPosition position) const;')
     assert.deepEqual(rules(negative), ['negative-scope'])
-    const opOk = file('/// 相等运算符。', '///', '/// @param other 另一个坐标。', 'bool operator==(const CellPosition& other) const;')
+    const opOk = file('/// 判断两个坐标是否相等。', '///', '/// @param other 待判断的坐标。', 'bool operator==(const CellPosition& other) const;')
     assert.deepEqual(rules(opOk), [])
 })
 
@@ -473,36 +477,31 @@ test('非 void 声明必须写 @return 或 @retval', () => {
         'PlaceResult Place(CellPosition position);',
     )
     assert.deepEqual(rules(retval), [])
-    const ctor = file('/// 默认构造函数：初始化为空棋盘。', 'Board() = default;')
+    const ctor = file('/// 初始化为空棋盘。', 'Board() = default;')
     assert.deepEqual(rules(ctor), [])
-    const op = file('/// 相等运算符。', '///', '/// @param other 另一个棋盘。', 'bool operator==(const Board& other) const;')
+    const op = file('/// 判断两个棋盘是否相等。', '///', '/// @param other 待判断的棋盘。', 'bool operator==(const Board& other) const;')
     assert.deepEqual(rules(op), [])
     const voidFn = file('/// 清空棋盘。', 'void Clear();')
     assert.deepEqual(rules(voidFn), [])
 })
 
-test('构造与析构首句必须用规定标签', () => {
-    const wrongLabel = file('/// 构造函数：创建一个空棋盘。', 'Board() = default;')
-    assert.deepEqual(rules(wrongLabel), ['special-member-first'])
-    const vague = file('/// 默认构造函数：初始化成员。', 'Board() = default;')
+test('构造与析构首句直接写职责，不要求类别标签', () => {
+    const labeled = file('/// 默认构造函数：初始化为空棋盘。', 'Board() = default;')
+    assert.deepEqual(rules(labeled), [])
+    const unlabeled = file('/// 初始化为空棋盘。', 'Board() = default;')
+    assert.deepEqual(rules(unlabeled), [])
+    const vague = file('/// 初始化成员。', 'Board() = default;')
     assert.deepEqual(rules(vague), ['special-member-vague'])
-    const brief = file(
-        '/// @brief 默认构造函数。',
-        '///',
-        '/// 初始化为空棋盘。',
-        'Board() = default;',
-    )
-    assert.deepEqual(rules(brief), [])
-    const copy = file('/// 拷贝构造函数：复制棋盘上的格子。', '///', '/// @param other 另一个棋盘。', 'Board(const Board& other);')
+    const copy = file('/// 复制棋盘上的格子。', '///', '/// @param other 另一个棋盘。', 'Board(const Board& other);')
     assert.deepEqual(rules(copy), [])
-    const move = file('/// 移动构造函数：接管对方棋盘。', '///', '/// @param other 另一个棋盘。', 'Board(Board&& other) noexcept;')
+    const move = file('/// 接管对方棋盘。', '///', '/// @param other 另一个棋盘。', 'Board(Board&& other) noexcept;')
     assert.deepEqual(rules(move), [])
-    const dtor = file('/// 析构函数：释放棋盘资源。', '~Board();')
+    const dtor = file('/// 释放棋盘资源。', '~Board();')
     assert.deepEqual(rules(dtor), [])
-    const regular = file('/// 构造函数：按指定名称初始化。', '///', '/// @param name 棋盘名称。', 'explicit Board(const std::string& name);')
+    const regular = file('/// 按指定名称初始化。', '///', '/// @param name 棋盘名称。', 'explicit Board(const std::string& name);')
     assert.deepEqual(rules(regular), [])
     const defaulted = file(
-        '/// 构造函数：初始化为传入的方格值。',
+        '/// 用传入的值初始化方格；不传值时，方格为空。',
         '///',
         '/// @param value 方格值。',
         'explicit Square(SquareValue value = SquareValue::kEmpty);',
@@ -738,14 +737,14 @@ test('不具名参数不算参数名', () => {
 
 test('不具名比较参数不要求 @param', () => {
     const unnamed = file(
-        '/// 相等运算符。',
+        '/// 判断两个坐标是否相等。',
         '///',
         '/// @return 当两个坐标的行与列都相同时返回 true，否则返回 false。',
         'friend bool operator==(const CellPosition&, const CellPosition&) = default;',
     )
     assert.deepEqual(rules(unnamed), [])
     const named = file(
-        '/// 相等运算符。',
+        '/// 判断两个坐标是否相等。',
         '///',
         '/// @return 当两个坐标的行与列都相同时返回 true，否则返回 false。',
         'bool operator==(const CellPosition& other) const;',
@@ -1034,7 +1033,7 @@ test('--allow-tag 缺值时返回用法错误', () => {
     assert.match(result.stderr, /--allow-tag 需要标签名/)
 })
 
-test('头文件已声明的定义处不再写 ///', () => {
+test('头文件已声明的定义处不重复 @brief', () => {
     const dir = mkdtempSync(path.join(tmpdir(), 'comments-'))
     try {
         writeFileSync(
@@ -1058,13 +1057,84 @@ test('头文件已声明的定义处不再写 ///', () => {
                 '/// @file pair.cpp',
                 '/// @brief 配对实现。',
                 '',
-                '/// 相加。',
+                '/// @brief 相加。',
                 'int Add(int a, int b) { return a + b; }',
                 '',
             ].join('\n'),
         )
         const report = JSON.parse(runCli(['--root', dir, '--json']).stdout)
         assert.ok(report.issues.some((issue) => issue.rule === 'doc-on-definition'))
+    } finally {
+        rmSync(dir, { recursive: true, force: true })
+    }
+})
+
+test('头文件已声明的定义处可以只写 detailed 正文', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'comments-'))
+    try {
+        writeFileSync(
+            path.join(dir, 'pair.h'),
+            [
+                '/// @file pair.h',
+                '/// @brief 配对声明。',
+                '',
+                '/// 相加。',
+                '///',
+                '/// @param a 第一个加数。',
+                '/// @param b 第二个加数。',
+                '/// @return 两个数的和。',
+                'int Add(int a, int b);',
+                '',
+            ].join('\n'),
+        )
+        writeFileSync(
+            path.join(dir, 'pair.cpp'),
+            [
+                '/// @file pair.cpp',
+                '/// @brief 配对实现。',
+                '',
+                '/// 实现上直接相加，不引入额外分支。',
+                'int Add(int a, int b) { return a + b; }',
+                '',
+            ].join('\n'),
+        )
+        const report = JSON.parse(runCli(['--root', dir, '--json']).stdout)
+        assert.ok(!report.issues.some((issue) => issue.rule === 'doc-on-definition'))
+    } finally {
+        rmSync(dir, { recursive: true, force: true })
+    }
+})
+
+test('头文件没有文档时可以在定义前写 @brief', () => {
+    const dir = mkdtempSync(path.join(tmpdir(), 'comments-'))
+    try {
+        writeFileSync(
+            path.join(dir, 'pair.h'),
+            [
+                '/// @file pair.h',
+                '/// @brief 配对声明。',
+                '',
+                'int Add(int a, int b);',
+                '',
+            ].join('\n'),
+        )
+        writeFileSync(
+            path.join(dir, 'pair.cpp'),
+            [
+                '/// @file pair.cpp',
+                '/// @brief 配对实现。',
+                '',
+                '/// @brief 相加。',
+                '///',
+                '/// @param a 第一个加数。',
+                '/// @param b 第二个加数。',
+                '/// @return 两个数的和。',
+                'int Add(int a, int b) { return a + b; }',
+                '',
+            ].join('\n'),
+        )
+        const report = JSON.parse(runCli(['--root', dir, '--json']).stdout)
+        assert.ok(!report.issues.some((issue) => issue.rule === 'doc-on-definition'))
     } finally {
         rmSync(dir, { recursive: true, force: true })
     }
@@ -1174,10 +1244,10 @@ test('类内析构函数不按普通函数要求 @return', () => {
                 '/// 进入原始终端模式，析构时恢复。',
                 'class ScopedRawMode {',
                 ' public:',
-                '  /// 构造函数：保存终端设置并切换到原始模式。',
+                '  /// 保存终端设置并切换到原始模式。',
                 '  ScopedRawMode() {}',
                 '',
-                '  /// 析构函数：恢复保存的终端设置。',
+                '  /// 恢复保存的终端设置。',
                 '  ~ScopedRawMode() {}',
                 '};',
                 '',

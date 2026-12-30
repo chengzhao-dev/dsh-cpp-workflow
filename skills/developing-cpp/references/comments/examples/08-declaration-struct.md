@@ -7,7 +7,7 @@
 /// 棋盘。
 class Board {
 public:
-    /// 默认构造函数：初始化为空棋盘。
+    /// 初始化为空棋盘。
     Board() = default;
 
 private:

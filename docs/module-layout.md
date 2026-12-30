@@ -119,7 +119,8 @@ developing-cpp/
 │   │   │   ├── 12-canonical-square.md
 │   │   │   ├── 13-canonical-position.md
 │   │   │   ├── 14-canonical-board.md
-│   │   │   └── 15-canonical-board-source.md
+│   │   │   ├── 15-canonical-board-source.md
+│   │   │   └── 16-canonical-player.md
 │   │   ├── glossary/
 │   │   │   └── 01-comment-terms.md
 │   │   ├── 01-comment-rules.md

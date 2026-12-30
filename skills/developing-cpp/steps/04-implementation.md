@@ -11,7 +11,7 @@
 - `.cpp` 里的定义顺序跟配对头文件，常量与匿名命名空间的归属同见 `references/layout/03-declaration-order.md`「`.cpp` 的定义顺序」与 `references/style/01-google-cpp-style.md`；不为先编译、也不按调用频率重排。
 - 同一文件里的函数按同一套分段约定，不一半分段、一半完全不留注释；一条直路的短函数不加分段注释，阶段怎么分见 `references/layout/03-declaration-order.md`「函数体内的空行」。
 - `.cpp` 的第一个 include 是自己的配对头，然后直接包含本文件用到的标准库头与本项目头，不依赖配对头或其他头的传递包含。包含顺序见 `references/style/01-google-cpp-style.md`，文件槽位见 `references/layout/02-file-template.md`。
-- 函数体注释用 `//`，不用 `///`：体内 `///` 会接到该函数的 Doxygen 详细说明后面。写哪些句、阶段注释、单表达式函数与关键局部表的处理见 `references/comments/01-comment-rules.md`「实现：阶段边界与为什么」。`.cpp` 里只在 .cpp 出现的函数才写 `///` 完整契约；头文件已声明的定义处不写 `///`。
+- 函数体注释用 `//`，不用 `///`：体内 `///` 会接到该函数的 Doxygen 详细说明后面。写哪些句、阶段注释、单表达式函数与关键局部表的处理见 `references/comments/01-comment-rules.md`「实现：阶段边界与为什么」。`.cpp` 里只在 .cpp 出现的函数才写 `///` 完整契约；头文件已声明的定义处默认不写 `///`，确需补实现细节时只写 detailed 正文，不重复声明处的 brief 与参数、返回值契约；头文件没有文档时可在定义前写 `@brief`。
 - 什么时候在 `if` 上方加一句：多条独立拒绝（如 `Game::Place`）不逐条注释，只有失败结果的优先级需要说明时在第一条 `if` 上方写一句总起；成功写入前一句；只有次序依赖的一对 `if` 在第一个上方说明；循环上方已有阶段说明时，循环里的 `if` 不再加；单表达式谓词不加。
 - 枚举全覆盖不写 `default`，单条 `return` 不加花括号，`std::unreachable()` 紧跟 `switch` 右花括号；值域白名单的规则见 `references/language/language-basics/05-expressions.md`，不在这里重复说明。
 - 失败是调用方正常结果时返回结果类型、`bool` 或 `std::optional`；函数无法完成自己的任务时抛异常，不拿异常做正常分支。失败方式与 `Check`/`DebugCheck` 按 `references/exceptions/01-exception-rules.md` 的三层合同。捕获时按 `const` 引用，只处理能处理的类型，其余继续抛。

@@ -3,8 +3,8 @@
 //
 // 检查项：Doxygen 文件头、注释行宽度（含行首缩进）、列表缩进、标签、标签间空行、注释与声明的贴合、
 // 成员功能清单、设计论证（方案对比）、否定式边界、领域尺寸、谓词首句、@param 完整性、@return 完整性、
-// @retval 顺序、特殊成员首句、函数体内 ///、摘要裸参数名、枚举成员注释一致性、枚举行尾句式（不收句号）、
-// 数据成员主注释位置、控制序列常量注释、定义处重复声明注释、只在 .cpp 出现的函数契约；
+// @retval 顺序、特殊成员措辞、函数体内 ///、摘要裸参数名、枚举成员注释一致性、枚举行尾句式（不收句号）、
+// 数据成员主注释位置、控制序列常量注释、定义处重复声明 brief 或契约、只在 .cpp 出现的函数契约；
 // 另查实现注释复述下一行声明、指向别的头文件或目录、注释代替类型、能力边界、枚举行尾空冒号。
 // 不重写任何文件。
 //
@@ -56,9 +56,9 @@ const SPECIAL_MEMBER_VAGUE = /创建对象|建立初始状态|初始化成员/
 const PREDICATE_DECL = /^(?:\[\[nodiscard\]\]\s*)?(?:static\s+)?bool\s+(?:Is|Has|Can|Completes|Would)[A-Za-z0-9_]*\s*\(|operator==/
 const PREDICATE_BANNED_PREFIX = /^(?:检查|校验|验证)/
 const isPredicateFirstOk = (declaration, firstDocLine) =>
-    declaration.includes('operator==')
-        ? firstDocLine.startsWith('相等运算符')
-        : firstDocLine.includes('是否') && !PREDICATE_BANNED_PREFIX.test(firstDocLine)
+    firstDocLine.includes('是否') &&
+    !PREDICATE_BANNED_PREFIX.test(firstDocLine) &&
+    !(declaration.includes('operator==') && firstDocLine.startsWith('相等运算符'))
 const DECL_KEYWORDS = /^(class|struct|union|enum|namespace|using|typedef|template|#|if|else|for|while|switch|return|case|default)\b/
 
 const USAGE = '用法：node checking-comments.mjs [--root DIR] [--width N] [--comment-style slash|block] [--no-header] [--no-brief] [--no-param] [--no-return] [--allow-tag TAG] [--json] [--quiet] [--help]\n'
@@ -312,22 +312,36 @@ function joinedDeclaration(lines, start) {
     return declaration
 }
 
-/** 收集头文件里声明的函数名，供 .cpp 定义处配对；声明可以跨行。 */
-function declarationNames(text) {
-    const names = new Set()
+/** 声明上一行是否紧贴 `///` 文档或块文档。 */
+function hasDocAbove(lines, index) {
+    if (docAbove(lines, index)) return true
+    if (index === 0 || !lines[index - 1].trim().endsWith('*/')) return false
+    let start = index - 1
+    while (start >= 0 && !lines[start].trim().startsWith('/**')) start -= 1
+    return start >= 0
+}
+
+/** 收集头文件里声明的函数名与是否已有文档，供 .cpp 定义处配对；声明可以跨行。 */
+function declarationInfos(text) {
+    const lines = text.split(/\r?\n/)
+    const infos = new Map()
     let buffer = ''
-    for (const line of text.split(/\r?\n/)) {
-        const trimmed = line.trim()
+    let start = -1
+    for (let index = 0; index < lines.length; index += 1) {
+        const trimmed = lines[index].trim()
         if (trimmed === '' || trimmed.startsWith('//') || trimmed.startsWith('*') || trimmed.startsWith('/*') || trimmed.startsWith('#')) continue
+        if (buffer === '') start = index
         buffer = buffer === '' ? trimmed : `${buffer} ${trimmed}`
         if (!buffer.includes(';')) continue
         const declaration = buffer
+        const declarationStart = start
         buffer = ''
+        start = -1
         if (/^(if|for|while|switch|catch|else|return|case|default|do)\b/.test(declaration)) continue
         const match = declaration.match(/^(.*?)\b([A-Za-z_]\w*)\s*\(([^;{}]*)\)\s*(?:const\s*)?(?:noexcept\s*)?(?:override\s*)?(?:final\s*)?(?:=\s*(?:0|default|delete)\s*)?;$/)
-        if (match) names.add(match[2])
+        if (match) infos.set(match[2], { documented: hasDocAbove(lines, declarationStart) })
     }
-    return names
+    return infos
 }
 
 /** 取定义行上的函数名、返回类型与参数名；签名可跨行，非定义返回 undefined。 */
@@ -447,8 +461,8 @@ function hasFixedArrayMember(lines, start) {
     return false
 }
 
-/** 检查 .cpp 定义处的注释落点：函数体内用 // 写实现注释，头文件已声明的定义不写 ///，只在 .cpp 出现的函数写完整契约。 */
-export function checkDefinitionDocs(text, headerNames = new Set(), options = {}) {
+/** 检查 .cpp 定义处的注释落点：函数体内用 // 写实现注释；头文件已声明且有文档的定义只写 detailed，不重复 brief；头文件无文档时允许在定义前写 @brief；只在 .cpp 出现的函数写完整契约。 */
+export function checkDefinitionDocs(text, headerDeclarations = new Map(), options = {}) {
     const issues = []
     const lines = text.split(/\r?\n/)
     for (let index = 0; index < lines.length; index += 1) {
@@ -464,9 +478,18 @@ export function checkDefinitionDocs(text, headerNames = new Set(), options = {})
         }
         if (definition.name === 'main' || definition.name.startsWith('operator')) continue
         const doc = docAbove(lines, index)
-        if (headerNames.has(definition.name)) {
-            if (doc) {
-                issues.push({ line: doc.start + 1, rule: 'doc-on-definition', message: '定义处重复了头文件声明注释：删掉这里的 ///，契约留在声明处' })
+        const header = headerDeclarations.get(definition.name)
+        if (header) {
+            if (doc && header.documented) {
+                const hasBrief = doc.contents.some((content) => /^@brief\b/.test(content.trim()))
+                const contractTags = doc.contents
+                    .map((content) => content.trim())
+                    .filter((content) => /^@(param|return|retval|throws|pre|post)\b/.test(content))
+                if (hasBrief) {
+                    issues.push({ line: doc.start + 1, rule: 'doc-on-definition', message: '定义处重复了头文件声明注释的 @brief：摘要留在声明处，这里只写 detailed' })
+                } else if (contractTags.length > 0) {
+                    issues.push({ line: doc.start + 1, rule: 'doc-on-definition', message: '定义处重复了头文件的参数、返回值或条件契约：契约留在声明处，这里只写实现细节' })
+                }
             }
             continue
         }
@@ -606,46 +629,31 @@ function declaredReturnType(declaration) {
     return prefix.slice(0, name.index).trim().replace(/[A-Za-z_]\w*::$/, '').trim()
 }
 
-/** 判断声明属于哪类特殊成员；是则返回规定的文档首句标签。 */
-function specialMemberLabel(declaration) {
+/** 判断声明是否为构造函数或析构函数；用于检查特殊成员注释的措辞。 */
+function isSpecialMember(declaration) {
     const decl = declaration.trim().replace(/^template\s*<[^>]*>\s*/, '')
     const open = decl.indexOf('(')
-    if (open === -1) return undefined
+    if (open === -1) return false
     const prefix = decl
         .slice(0, open)
         .trim()
         .replace(/\[\[[^\]]*\]\]/g, ' ')
         .replace(/^(?:(?:static|virtual|inline|constexpr|explicit|friend|extern)\s+)+/, '')
         .trim()
-    if (prefix.includes('operator')) return undefined
-    if (prefix.startsWith('~') || /::~$/.test(prefix)) return '析构函数：'
+    if (prefix.includes('operator')) return false
+    if (prefix.startsWith('~') || /::~$/.test(prefix)) return true
     const name = /[A-Za-z_]\w*$/.exec(prefix)
-    if (!name) return undefined
-    const owner = name[0]
-    const before = prefix.slice(0, name.index).trim().replace(/[A-Za-z_]\w*::$/, '').trim()
-    if (before !== '') return undefined
-    const close = decl.indexOf(')', open)
-    if (close === -1) return undefined
-    const params = splitParams(decl.slice(open + 1, close))
-    if (params.length === 0) return '默认构造函数：'
-    if (params.length > 1) return '构造函数：'
-    const match = /^\s*(?:const\s+)?([A-Za-z_][\w:<>]*)\s*(&&|&)\s*(?:[A-Za-z_]\w*)?\s*$/.exec(params[0])
-    if (!match || match[1].split('::').pop() !== owner) return '构造函数：'
-    return match[2] === '&&' ? '移动构造函数：' : '拷贝构造函数：'
+    if (!name) return false
+    return prefix.slice(0, name.index).trim().replace(/[A-Za-z_]\w*::$/, '').trim() === ''
 }
 
-/** 检查特殊成员首句与函数返回值文档；返回 { rule, message } 列表。 */
+/** 检查特殊成员注释措辞与函数返回值文档；返回 { rule, message } 列表。 */
 function functionDocIssues(declaration, docContents, options = {}) {
     const issues = []
-    const label = specialMemberLabel(declaration)
+    const specialMember = isSpecialMember(declaration)
     const firstLine = docContents.find((content) => content.trim() !== '')?.trim() ?? ''
     const firstLineText = firstLine.replace(/^@brief\s+/, '')
-    const firstLineLabel = firstLineText.replace(/[：:。.]$/, '')
-    const labelText = label ? label.replace(/[：:]$/, '') : ''
-    if (label) {
-        if (!firstLineLabel.startsWith(labelText)) {
-            issues.push({ rule: 'special-member-first', message: `特殊成员注释首句要以「${label}」开头：先写这是哪一类构造或析构，再写后置条件` })
-        }
+    if (specialMember) {
         if (SPECIAL_MEMBER_VAGUE.test(firstLineText)) {
             issues.push({ rule: 'special-member-vague', message: '特殊成员注释只在复述「创建对象」「初始化成员」「建立初始状态」：改成具体的后置条件或职责' })
         }
@@ -885,7 +893,7 @@ export function checkText(text, options = {}) {
         }
         const firstDocLine = lines[start].trim().replace(/^\/\/\/\s*/, '')
         if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
-            add(start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写「相等运算符」')
+            add(start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写判断句，不用「相等运算符」标签')
         }
         if (options.requireParam !== false) {
             const params = functionParams(declaration)
@@ -939,7 +947,7 @@ export function checkText(text, options = {}) {
             if (isType && DOMAIN_SIZE.test(block) && !hasFixedArrayMember(lines, next)) add(doc.start + 1, 'domain-size', '类型注释在写领域尺寸：只有固定尺寸容器（如棋盘）可以写尺寸；方格等值类型不写')
             const firstDocLine = doc.contents[0] ?? ''
             if (!isType && PREDICATE_DECL.test(declaration) && !isPredicateFirstOk(declaration, firstDocLine)) {
-                add(doc.start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写「相等运算符」')
+                add(doc.start + 1, 'predicate-first', '布尔查询的第一句应写「…是否…」，句首不用「检查/校验/验证」；「判断」「查询」都合规；operator== 写判断句，不用「相等运算符」标签')
             }
             if (options.requireParam !== false) {
                 const params = functionParams(declaration)
@@ -1130,10 +1138,12 @@ function main(argv) {
             results.push({ file: path.relative(root, file) || file, ...issue })
         }
     }
-    const headerNames = new Set()
+    const headerNames = new Map()
     for (const file of files) {
         if (HEADER_EXT.has(path.extname(file).toLowerCase())) {
-            for (const name of declarationNames(texts.get(file))) headerNames.add(name)
+            for (const [name, info] of declarationInfos(texts.get(file))) {
+                if (!headerNames.has(name) || info.documented) headerNames.set(name, info)
+            }
         }
     }
     for (const file of files) {
