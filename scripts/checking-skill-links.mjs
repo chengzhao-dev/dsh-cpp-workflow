@@ -148,9 +148,9 @@ if (packageJson) {
     }
 
     equal(packageJson.engines?.node, '>=22', 'engines.node')
-    equal(packageJson.engines?.dsh, '>=0.2.1-rc.1 <0.3.0-0', 'engines.dsh')
-    equal(packageJson.peerDependencies?.['@deepseek-ai/dsh-skill'], '>=0.2.1-rc.1 <0.3.0-0', 'peer 范围')
-    equal(packageJson.devDependencies?.['@deepseek-ai/dsh-skill'], '>=0.2.1-rc.1 <0.3.0-0', 'dev 范围')
+    equal(packageJson.engines?.dsh, '>=0.4.0-rc.2 <0.5.0-0', 'engines.dsh')
+    equal(packageJson.peerDependencies?.['@deepseek-ai/dsh-skill'], '>=0.4.0-rc.2 <0.5.0-0', 'peer 范围')
+    equal(packageJson.devDependencies?.['@deepseek-ai/dsh-skill'], '>=0.4.0-rc.2 <0.5.0-0', 'dev 范围')
     ok(Boolean(packageJson.devDependencies?.typescript), '缺少 TypeScript devDependency')
 
     equal(packageJson.publishConfig?.access, 'public', 'publishConfig.access')

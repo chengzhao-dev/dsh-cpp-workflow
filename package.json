@@ -1,6 +1,6 @@
 {
     "name": "@chengzhao-dev/dsh-cpp-workflow",
-    "version": "0.7.15",
+    "version": "0.7.16",
     "description": "写 C++ 源码、配 CMake、用 Clang 或 GCC 构建；头文件用 /// Doxygen 文档注释，函数体用 // 分段说明，文件头标签可在设置里改。",
     "type": "module",
     "main": "./lib/index.js",
@@ -23,7 +23,7 @@
     ],
     "engines": {
         "node": ">=22",
-        "dsh": ">=0.2.1-rc.1 <0.3.0-0"
+        "dsh": ">=0.4.0-rc.2 <0.5.0-0"
     },
     "dsh": {
         "bundle": {
@@ -39,8 +39,7 @@
         },
         "compatibility": {
             "dshReleases": {
-                "0.2.1-rc.1": "compatible",
-                "0.2.1-rc.5": "compatible"
+                "0.4.0-rc.2": "compatible"
             }
         },
         "catalog": {
@@ -93,13 +92,13 @@
         "provenance": true
     },
     "peerDependencies": {
-        "@deepseek-ai/dsh-skill": ">=0.2.1-rc.1 <0.3.0-0"
+        "@deepseek-ai/dsh-skill": ">=0.4.0-rc.2 <0.5.0-0"
     },
     "dependencies": {
         "@deepseek-ai/schemastery": "^3.18.5"
     },
     "devDependencies": {
-        "@deepseek-ai/dsh-skill": ">=0.2.1-rc.1 <0.3.0-0",
+        "@deepseek-ai/dsh-skill": ">=0.4.0-rc.2 <0.5.0-0",
         "@types/node": "^22.20.5",
         "typescript": "^5.9.3",
         "yaml": "^2.9.1"

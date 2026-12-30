@@ -4,11 +4,11 @@
 
 ## 当前版本
 
-工作区 `dsh-cpp-workflow` 为 **0.7.15**；npm 与 GitHub 上的最新发布以 registry 与 Releases 为准，本页不固定发布号（固定号在下次发布后就会过期）。`dsh-quarto-book` 单独发布，版本以其 `package.json` 为准。两个插件各自发布，不再共用版本号。误发的 `0.0.1` 已从 npm 撤回，并删除 GitHub 标签与 Release；该号作废，不再复用。
+工作区 `dsh-cpp-workflow` 为 **0.7.16**；npm 与 GitHub 上的最新发布以 registry 与 Releases 为准，本页不固定发布号（固定号在下次发布后就会过期）。`dsh-quarto-book` 单独发布，版本以其 `package.json` 为准。两个插件各自发布，不再共用版本号。误发的 `0.0.1` 已从 npm 撤回，并删除 GitHub 标签与 Release；该号作废，不再复用。
 
 ## 修订号
 
-只改措辞、文档、示例、注释、测试、内部实现或检查词表时，补丁号加一：从 `0.7.14` 到 `0.7.15`，再到 `0.7.16`。新检查让旧工程报出新问题，也只加补丁号。
+只改措辞、文档、示例、注释、测试、内部实现或检查词表时，补丁号加一：从 `0.7.15` 到 `0.7.16`，再到 `0.7.17`。新检查让旧工程报出新问题，也只加补丁号。
 
 ## 次版本
 
@@ -22,7 +22,7 @@
 
 `engines.dsh`、`peerDependencies` 与 `devDependencies` 里的 `@deepseek-ai/dsh-skill` 用同一个窗口，只在要支持的 DSH 版本变化时改，与上面几档无关。
 
-当前窗口是 `>=0.2.1-rc.1 <0.3.0-0`，对应宿主 0.2.1-rc.5。semver 只允许比较器里出现过同一 `major.minor.patch` 的预发布号命中该 tuple 的预发布版本，所以这个范围覆盖 0.2.1 的 rc 与正式版，但不覆盖将来 0.2.2 的 rc；DSH 的安装器目前不强制 `engines.dsh`，窗口随宿主版本更新时三处一起调整。
+当前窗口是 `>=0.4.0-rc.2 <0.5.0-0`，对应已经在宿主 0.4.0-rc.2 上验证的版本，0.4 正式版也落在其中。DSH 以 `includePrerelease` 解释 `engines.dsh` 并只按它判定兼容，命中后忽略这些 peer；三处范围仍一起调整。
 
 ## 发布流程
 
@@ -33,8 +33,8 @@
 5. 读回两边的 commit，必须相同：
 
    ```bash
-   npm view @chengzhao-dev/dsh-cpp-workflow@0.7.15 version gitHead
-   git rev-parse v0.7.15^{commit}
+   npm view @chengzhao-dev/dsh-cpp-workflow@0.7.16 version gitHead
+   git rev-parse v0.7.16^{commit}
    ```
 
    `npm view ... dist.attestations` 应能看到 provenance 记录。
